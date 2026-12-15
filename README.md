@@ -107,6 +107,7 @@ The same commands work on Mac and Windows.
 | `medic purge` | Pick `node_modules`, venvs and build folders of projects untouched for 30 days |
 | `medic check` | Exit 1 when free space is under 10% or memory pressure is critical |
 | `medic apps` | Installed apps, biggest first, with when they were last used |
+| `medic startup` | What starts by itself at login or boot, and the memory it uses now |
 | `medic uninstall Slack` | Review an app and everything it left behind, then remove what you pick |
 | `medic --help` | Show all options |
 
@@ -120,7 +121,7 @@ Answer `1,3`, `2-5`, `all` or `safe`, then confirm once.
 | `--only safe,npm` | clean | Limit to these levels or item ids |
 | `--older-than 90` | purge | Project age in days, `0` for all projects |
 | `--min-free 20G` | check | Free space needed, as a size or a percentage |
-| `--json` | report, disk, memory, purge, check, apps | Machine-readable output, sizes in bytes |
+| `--json` | report, disk, memory, purge, check, apps, startup | Machine-readable output, sizes in bytes |
 | `--quick` | report, disk | Skip the slow scans |
 | `--dev-dir ~/work` | report, disk, purge | Also scan this project folder |
 | `--large 2000` | report, disk | List files bigger than 2000 MB |
@@ -136,6 +137,26 @@ medic check --min-free 20G || echo "Disk almost full"   # in cron or CI
 medic clean --yes --only safe                             # clean SAFE items without asking
 medic report --json | jq '.summary'                       # use the numbers elsewhere
 ```
+
+### Startup items
+
+`medic startup` lists what starts by itself, biggest memory first, and only reads: it never turns anything off.
+
+- **Mac**: the launch agents (start at login) and launch daemons (start at boot) that apps installed, in `~/Library/LaunchAgents`, `/Library/LaunchAgents` and `/Library/LaunchDaemons`.
+  Apple's own items and Login Items are not listed.
+- **Windows**: the Run registry keys, the Startup folders and the services set to start automatically.
+  Microsoft's own services and Task Scheduler are not listed.
+
+An item that starts only when something asks for it shows as `on demand`.
+Memory and CPU are shown only for items that run now.
+
+Two things are flagged:
+
+- `program missing`: the file it starts is gone, usually because the app was uninstalled.
+- `duplicate`: the same name appears twice, like a Homebrew service installed as both an agent and a daemon.
+
+For these, medic prints the command that stops the item from starting, like `launchctl disable gui/501/com.adobe.ccxprocess`, for you to run.
+`--json` has that command for every item.
 
 ### Uninstalling apps
 
