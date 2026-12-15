@@ -51,7 +51,7 @@ New-Item -ItemType Junction -Path "$home_\dev\old-web\node_modules\linked" -Targ
 foreach ($f in "$home_\dev\old-web\package.json", "$home_\dev\old-rust\Cargo.toml") { (Get-Item $f).LastWriteTime = '2024-01-01' }
 
 try {
-    foreach ($cmd in @(@('report', '-Quick'), @('disk'), @('memory'), @('purge'), @('check', '-MinFree', '1M'))) {
+    foreach ($cmd in @(@('report', '-Quick'), @('disk'), @('memory'), @('purge'), @('check', '-MinFree', '1M'), @('startup'))) {
         $r = Invoke-MedicProcess ($cmd + '-Json')
         Assert-True ($r.Code -eq 0) "medic $cmd -Json exited with $($r.Code)"
         try { $null = $r.Out | ConvertFrom-Json } catch { throw "FAIL: medic $cmd -Json did not print valid JSON: $($r.Out)" }

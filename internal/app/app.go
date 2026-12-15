@@ -115,6 +115,8 @@ func (c *cmd) run() error {
 		return c.listApps()
 	case "uninstall":
 		return c.uninstall()
+	case "startup":
+		return c.listStartup()
 	}
 	return nil
 }

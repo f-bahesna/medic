@@ -35,7 +35,7 @@ func usagef(format string, a ...any) error { return UsageError{fmt.Sprintf(forma
 var commands = map[string]string{
 	"report": "report", "disk": "disk", "memory": "memory", "ram": "memory",
 	"clean": "clean", "purge": "purge", "check": "check",
-	"apps": "apps", "uninstall": "uninstall",
+	"apps": "apps", "uninstall": "uninstall", "startup": "startup",
 }
 
 var minFreePattern = regexp.MustCompile(`(?i)^(\d+%|\d+(\.\d+)?([KMGT]B?)?)$`)
@@ -222,11 +222,12 @@ Commands:
   purge            Pick dependency and build folders of inactive projects to delete
   check            Exit with 1 when the disk is almost full or memory is critical
   apps             Installed apps, biggest first
+  startup          What starts by itself at login or boot, and the memory it uses now
   uninstall NAME   Review an app and what it left behind, then move the picked
                    parts to the Trash (Recycle Bin on Windows)
 
 Options:
-  --json           Print JSON instead of text (report, disk, memory, purge, check, apps)
+  --json           Print JSON instead of text (report, disk, memory, purge, check, apps, startup)
   --quick          Skip the slow scans: breakdowns, dev folders, large files
   --large MB       Report files bigger than MB megabytes (default: 500)
   --dev-dir DIR    Extra project folder to scan (repeatable)

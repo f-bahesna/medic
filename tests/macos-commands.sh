@@ -30,10 +30,12 @@ ln -s "$root/outside" "$home/dev/old-rust/build"
 ln -s "$root/outside" "$home/dev/old-web/node_modules/linked"
 touch -t 202401010000 "$home/dev/old-web/package.json" "$home/dev/old-rust/Cargo.toml"
 
-for cmd in "report --quick" disk memory "purge" "check --min-free 1M"; do
+for cmd in "report --quick" disk memory "purge" "check --min-free 1M" startup; do
   # shellcheck disable=SC2086 # split the command and its options
   run $cmd --json | json "$cmd"
 done
+
+run startup --json | python3 -c 'import json, sys; d = json.load(sys.stdin); assert d["command"] == "startup" and isinstance(d["entries"], list) and d["running"] == sum(e["running"] for e in d["entries"])' || fail "startup --json has the wrong shape"
 
 folders=$(run purge --json | python3 -c 'import json, sys; print(" ".join(sorted(f["kind"] for f in json.load(sys.stdin)["purge"]["folders"])))')
 [ "$folders" = "Rust build node_modules" ] || fail "purge --json listed '$folders' instead of the two inactive projects"
