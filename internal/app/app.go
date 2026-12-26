@@ -122,7 +122,7 @@ func (c *cmd) run() error {
 }
 
 func (c *cmd) collectItems() {
-	c.progress.Show("installers in Downloads and Desktop")
+	c.progress.Show("installers and container volumes")
 	c.report.Items = items.Collect(c.home)
 	items.Measure(c.report.Items, c.progress.Show)
 	items.Describe(c.report.Items, c.home)
@@ -239,7 +239,7 @@ func (c *cmd) checkOnly(list []*items.Item) error {
 
 func (c *cmd) clean() error {
 	r, p := c.report, c.p
-	c.progress.Show("installers in Downloads and Desktop")
+	c.progress.Show("installers and container volumes")
 	r.Items = items.Collect(c.home)
 	if err := c.checkOnly(r.Items); err != nil {
 		c.progress.Done()

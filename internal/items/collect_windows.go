@@ -54,7 +54,7 @@ func Collect(home string) []*Item {
 		}
 		list = append(list, WindowsInstallers(files, total))
 	}
-	return list
+	return append(list, VolumeItems()...)
 }
 
 // Describe fills in the commands that clean each item by hand.
@@ -124,6 +124,8 @@ func Clean(it *Item, home string, dry bool, p *ui.Printer) bool {
 			return true
 		}
 		return emptyRecycleBin()
+	case buildCacheID:
+		return cleanBuildCache(it, dry, p, readTool)
 	case "docker":
 		if exec.Command("docker", "info").Run() != nil {
 			p.Warn("Docker is not running. Start Docker Desktop and try again.")
