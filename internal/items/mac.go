@@ -101,10 +101,10 @@ func MacItems(home string, has func(string) bool, conda, photos []string) []*Ite
 		Cleanable: has("docker"), Paths: []string{filepath.Join(L, "Containers/com.docker.docker/Data/vms")}})
 
 	add(&list, Item{ID: "podman", Safety: Review, Label: "Podman machine (VM disk)",
-		Note:  "Holds your images and volumes. Run 'podman system prune', or 'podman machine rm' if unused.",
+		Note:  "Holds your images and volumes; medic lists the volumes while it runs. Run 'podman system prune', or 'podman machine rm' if unused.",
 		Paths: []string{filepath.Join(home, ".local/share/containers/podman/machine")}})
 	add(&list, Item{ID: "colima", Safety: Review, Label: "Colima VM",
-		Note:  "Holds your images and volumes. Run 'docker system prune', or 'colima delete' if unused.",
+		Note:  "Holds your images and volumes; medic lists the volumes while it runs. Run 'docker system prune', or 'colima delete' if unused.",
 		Paths: []string{filepath.Join(home, ".colima")}})
 	add(&list, Item{ID: "android_avd", Safety: Review, Label: "Android emulators",
 		Note: "Delete emulators you no longer use in Android Studio > Device Manager.", Paths: []string{filepath.Join(home, ".android/avd")}})
@@ -139,6 +139,9 @@ func MacInstallers(files []string, total int64) *Item {
 func DescribeMac(list []*Item, home string, hasContent func(string) bool) {
 	allowed := macCleanableDirs(home)
 	for _, it := range list {
+		if it.volume != nil {
+			continue // its commands name the volume, set by volumeItems
+		}
 		it.Commands = nil
 		switch it.ID {
 		case "trash":

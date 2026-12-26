@@ -39,6 +39,9 @@ type Item struct {
 	Bytes     int64
 	Measured  bool     // Bytes is known; Measure skips the item
 	Commands  []string // commands that clean it by hand, from Describe
+	Inside    string   // ID of the item whose size already includes this one
+
+	volume *volume // the volume behind a build cache
 }
 
 // CanClean reports whether medic's cleanup may touch the item.
@@ -156,11 +159,19 @@ func Visible(list []*Item) []*Item {
 	return out
 }
 
-// Totals sums the visible items per safety level.
+// Totals sums the visible items per safety level. A volume counts for its own
+// level only, not again in the virtual machine disk that holds it.
 func Totals(list []*Item) map[string]int64 {
 	t := map[string]int64{Safe: 0, Caution: 0, Review: 0}
-	for _, it := range Visible(list) {
-		t[it.Safety] += it.Bytes
+	visible := Visible(list)
+	inside := map[string]int64{}
+	for _, it := range visible {
+		if it.Inside != "" {
+			inside[it.Inside] += it.Bytes
+		}
+	}
+	for _, it := range visible {
+		t[it.Safety] += max(it.Bytes-inside[it.ID], 0)
 	}
 	return t
 }

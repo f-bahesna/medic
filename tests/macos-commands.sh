@@ -69,4 +69,43 @@ run purge --yes >/dev/null
 run purge --yes --older-than 0 >/dev/null
 [ ! -e "$home/dev/new-web/node_modules" ] || fail "purge --older-than 0 kept node_modules of an active project"
 
+# A stand-in podman with one idle build cache, one database that lost its
+# container and one volume in use. It logs every command that deletes.
+mkdir -p "$root/bin"
+cat >"$root/bin/podman" <<'SH'
+#!/bin/sh
+case "$*" in
+  "volume ls"*) printf '%s|/v\n' buildx_buildkit_default_state old_db live_db ;;
+  "system df -v") printf 'Local Volumes space usage:\n\nVOLUME NAME LINKS SIZE\nbuildx_buildkit_default_state 1 8.431GB\nold_db 0 2GB\nlive_db 1 3GB\n' ;;
+  "ps "*) echo a b ;;
+  "inspect "*) cat "$PODMAN_FAKE/containers.json" ;;
+  "rm "* | "volume rm "*) echo "$*" >>"$PODMAN_FAKE/deleted" ;;
+  *) exit 1 ;;
+esac
+SH
+chmod +x "$root/bin/podman"
+builder() {
+  cat >"$root/containers.json" <<JSON
+[{"Id":"a","Name":"buildx_buildkit_default","Config":{"Image":"moby/buildkit"},"State":{"Status":"$1","FinishedAt":"2024-01-01T00:00:00Z"},"Mounts":[{"Type":"volume","Name":"buildx_buildkit_default_state"}]},
+ {"Id":"b","Name":"db","Config":{"Image":"postgres"},"State":{"Status":"running"},"Mounts":[{"Type":"volume","Name":"live_db"}]}]
+JSON
+}
+with_podman() { PODMAN_FAKE="$root" PATH="$root/bin:/usr/bin:/bin:/usr/sbin:/sbin" run "$@"; }
+
+builder exited
+with_podman report --quick --json | python3 -c 'import json, sys
+items = [i for i in json.load(sys.stdin)["items"] if i.get("inside") == "podman"]
+got = sorted((i["id"], i["safety"], i["bytes"], i["cleanable"]) for i in items)
+want = [("buildkit_cache", "SAFE", 8431000000, True), ("volume", "REVIEW", 2000000000, False), ("volume", "REVIEW", 3000000000, False)]
+sys.exit(got != want)' || fail "report --json lists the wrong container volumes"
+with_podman clean --yes --dry-run --only buildkit_cache >/dev/null
+[ ! -e "$root/deleted" ] || fail "clean --dry-run deleted a volume"
+builder running
+with_podman clean --yes >/dev/null
+[ ! -e "$root/deleted" ] || fail "clean deleted the cache of a running builder"
+builder exited
+with_podman clean --yes >/dev/null
+[ "$(cat "$root/deleted")" = "rm buildx_buildkit_default
+volume rm buildx_buildkit_default_state" ] || fail "clean deleted something else than the idle build cache: $(cat "$root/deleted")"
+
 echo "OK: JSON parses, exit codes match, clean and purge only touch what they should"

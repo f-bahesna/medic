@@ -45,6 +45,7 @@ type jsonItem struct {
 	Admin     bool     `json:"admin"`
 	Note      string   `json:"note"`
 	Paths     []string `json:"paths"`
+	Inside    string   `json:"inside,omitempty"`
 }
 
 type jsonSummary struct {
@@ -125,7 +126,7 @@ func jsonFromReport(r *Report, withDisks, withItems bool) jsonReport {
 					paths = append(paths, p)
 				}
 			}
-			list = append(list, jsonItem{it.ID, it.Label, it.Safety, it.Bytes, it.CanClean(), it.Admin, it.Note, paths})
+			list = append(list, jsonItem{it.ID, it.Label, it.Safety, it.Bytes, it.CanClean(), it.Admin, it.Note, paths, it.Inside})
 		}
 		out.Items = &list
 		t := items.Totals(r.Items)

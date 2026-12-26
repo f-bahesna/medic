@@ -178,6 +178,7 @@ Apple's own apps, Windows system components and Microsoft Store apps are not lis
 - **Disk**: capacity, used and free space.
 - **Memory**: RAM in use, swap or page file, memory pressure, top apps by memory.
 - **Space hogs**: known cache and data locations, with size, safety level and a one-line explanation.
+- **Container volumes**: Podman and Docker volumes, what uses them and since when that stopped, while Podman or Docker runs.
 - **Breakdown**: the biggest folders in `~/Library` (Mac) or `AppData` (Windows).
 - **Dev dependencies**: `node_modules` and Python venvs in your project folders (`~/dev`, `~/Projects`, `~/code` and similar).
 - **Delete commands**: the exact command to clean each SAFE and CAUTION item by hand.
@@ -190,13 +191,15 @@ Apple's own apps, Windows system components and Microsoft Store apps are not lis
 | --- | --- | --- |
 | `SAFE` | Regenerated automatically: caches, logs, temp files, build output | Yes, after you confirm |
 | `CAUTION` | Regenerable, but you lose more than a cache: stopped Docker containers, local Maven artifacts | Yes, after you confirm |
-| `REVIEW` | May contain your data: Downloads, phone backups, Photos, virtual machines | Never |
+| `REVIEW` | May contain your data: Downloads, phone backups, Photos, virtual machines, container volumes | Never |
 
 How `clean` and `purge` stay safe:
 
 - A tool's own cleanup command is used when it has one (`npm cache clean`, `go clean -modcache`, `docker system prune`).
 - Otherwise only the contents of folders on a fixed allowlist are deleted.
 - `purge` only deletes a folder when the file that proves what it is sits next to it (`package.json`, `Cargo.toml`, `pom.xml`, `build.gradle`) or inside it (`pyvenv.cfg`).
+- Of the container volumes, only a `docker buildx` build cache whose builder is stopped is `SAFE`.
+  Any other volume can hold a database, even one no container uses, so medic shows the command and leaves it to you.
 - Symlinks and junctions are never followed.
 - Installers in Downloads go to the Trash or Recycle Bin, so you can restore them.
 

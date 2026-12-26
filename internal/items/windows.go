@@ -160,6 +160,9 @@ func (e Env) EnvPath(path string) string {
 func DescribeWindows(list []*Item, e Env, hasContent, isFile func(string) bool, expand func([]string) []string) {
 	dirs, _ := winCleanableDirs(e, expand)
 	for _, it := range list {
+		if it.volume != nil {
+			continue // its commands name the volume, set by volumeItems
+		}
 		it.Commands = nil
 		switch it.ID {
 		case "recycle_bin":
