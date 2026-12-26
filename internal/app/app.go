@@ -89,7 +89,7 @@ func (c *cmd) run() error {
 	c.home = home
 	c.report = &Report{OS: osName(), Version: c.version, Command: c.o.Command, Home: home,
 		LargeMB: c.o.LargeMB, OlderThan: c.o.OlderThan, Admin: sysinfo.IsAdmin()}
-	if c.o.Command != "check" && !c.o.JSON {
+	if c.o.Command != "check" && c.o.Command != "update" && !c.o.JSON {
 		c.report.Host = sysinfo.ReadHost()
 		c.report.NoDiskAccess = noDiskAccess(home)
 		RenderHeader(c.p, c.report, c.o.DryRun)
@@ -117,6 +117,8 @@ func (c *cmd) run() error {
 		return c.uninstall()
 	case "startup":
 		return c.listStartup()
+	case "update":
+		return c.update()
 	}
 	return nil
 }

@@ -23,6 +23,8 @@ type Options struct {
 	LargeMB   int
 	DevDirs   []string
 	Target    string // uninstall: the app's name
+	Check     bool   // update: only look
+	From      string // update: folder or URL with the release files
 }
 
 // UsageError is wrong usage: medic exits with 2.
@@ -35,7 +37,7 @@ func usagef(format string, a ...any) error { return UsageError{fmt.Sprintf(forma
 var commands = map[string]string{
 	"report": "report", "disk": "disk", "memory": "memory", "ram": "memory",
 	"clean": "clean", "purge": "purge", "check": "check",
-	"apps": "apps", "uninstall": "uninstall", "startup": "startup",
+	"apps": "apps", "uninstall": "uninstall", "startup": "startup", "update": "update",
 }
 
 var minFreePattern = regexp.MustCompile(`(?i)^(\d+%|\d+(\.\d+)?([KMGT]B?)?)$`)
@@ -96,6 +98,10 @@ func Parse(args []string) (Options, error) {
 			err = flag(&o.Yes)
 		case "quick":
 			err = flag(&o.Quick)
+		case "check":
+			err = flag(&o.Check)
+		case "from":
+			o.From, err = takeValue()
 		case "nocolor":
 			err = flag(&o.NoColor)
 		case "h", "help", "?":
@@ -154,8 +160,14 @@ func (o Options) validate() error {
 		return usagef("uninstall always shows what it found and asks first; it has no --yes")
 	case o.DryRun && !cleaning && o.Command != "uninstall":
 		return usagef("--dry-run only works with clean, purge and uninstall")
-	case o.Yes && !cleaning:
-		return usagef("--yes only works with clean and purge")
+	case (o.Check || o.From != "") && o.Command != "update":
+		return usagef("--check and --from only work with update")
+	case o.Check && o.Yes:
+		return usagef("--check changes nothing, so it has no --yes")
+	case o.JSON && o.Command == "update":
+		return usagef("update has no JSON output; 'medic update --check' exits with 1 when there is an update")
+	case o.Yes && !cleaning && o.Command != "update":
+		return usagef("--yes only works with clean, purge and update")
 	case o.JSON && o.Command == "clean":
 		return usagef("clean has no JSON output; 'medic report --json' lists the items")
 	case o.JSON && o.Command == "uninstall":
@@ -225,6 +237,7 @@ Commands:
   startup          What starts by itself at login or boot, and the memory it uses now
   uninstall NAME   Review an app and what it left behind, then move the picked
                    parts to the Trash (Recycle Bin on Windows)
+  update           Replace medic, and Medic.app on a Mac, with the latest release
 
 Options:
   --json           Print JSON instead of text (report, disk, memory, purge, check, apps, startup)
@@ -232,11 +245,13 @@ Options:
   --large MB       Report files bigger than MB megabytes (default: 500)
   --dev-dir DIR    Extra project folder to scan (repeatable)
   --dry-run        clean, purge, uninstall: show what would happen, change nothing
-  --yes            clean, purge: do not ask, take every listed item
+  --yes            clean, purge: do not ask, take every listed item. update: do not ask
   --only LIST      clean: only these levels (safe, caution) or item ids, comma-separated.
                    With --yes the default is safe.
   --older-than N   purge: only projects with no file changed in N days (default: 30, 0 for all)
   --min-free SIZE  check: free space needed, like 20G, 500M or 10%% (default: 10%%)
+  --check          update: only look, exit with 1 when there is an update
+  --from DIR|URL   update: use the release files from here instead of GitHub
   --no-color       Disable colored output (NO_COLOR is honored too)
   -h, --help       Show this help
   -v, --version    Show version

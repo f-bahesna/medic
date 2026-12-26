@@ -55,7 +55,7 @@ The installer:
 
 | To | Mac | Windows |
 | --- | --- | --- |
-| Update | Run the install command again | Run the install command again |
+| Update | `medic update` (0.7.0 and older: run the install command again) | `medic update` (0.7.0 and older: run the install command again) |
 | Install a specific version | `... \| bash -s -- --version v0.5.0` | `& ([scriptblock]::Create((irm .../install.ps1))) -Version v0.5.0` |
 | Uninstall | `... \| bash -s -- --uninstall` | `& ([scriptblock]::Create((irm .../install.ps1))) -Uninstall` |
 | Run without installing | Download `medic_macos_arm64.tar.gz` (or `amd64` for Intel) from the [latest release](https://github.com/f-bahesna/medic/releases/latest), unpack it, run `xattr -d com.apple.quarantine medic` once, then `./medic` | Download `medic_windows_amd64.zip` (or `arm64`), unpack it, run `.\medic.exe` |
@@ -108,6 +108,7 @@ The same commands work on Mac and Windows.
 | `medic check` | Exit 1 when free space is under 10% or memory pressure is critical |
 | `medic apps` | Installed apps, biggest first, with when they were last used |
 | `medic startup` | What starts by itself at login or boot, and the memory it uses now |
+| `medic update` | Replace medic, and Medic.app on a Mac, with the latest release |
 | `medic uninstall Slack` | Review an app and everything it left behind, then remove what you pick |
 | `medic --help` | Show all options |
 
@@ -157,6 +158,18 @@ Two things are flagged:
 
 For these, medic prints the command that stops the item from starting, like `launchctl disable gui/501/com.adobe.ccxprocess`, for you to run.
 `--json` has that command for every item.
+
+### Updating
+
+`medic update` replaces medic with the latest release, and on a Mac Medic.app too, wherever of the two is older.
+It shows the versions, like `0.7.0 -> 0.8.0`, and asks before it changes anything.
+A running Medic.app is quit, replaced and started again.
+
+- `medic update --check` only looks, and exits with `1` when there is an update.
+- `medic update --yes` does not ask.
+
+Every download is checked against the release's `SHA256SUMS` and run once before the installed version is replaced.
+This is the only command that goes online, and medic never updates by itself.
 
 ### Uninstalling apps
 

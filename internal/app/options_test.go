@@ -25,6 +25,9 @@ func TestParse(t *testing.T) {
 		{[]string{"-?"}, Options{Command: "report", Help: true}},
 		{[]string{"apps", "--json"}, Options{Command: "apps", JSON: true}},
 		{[]string{"startup", "--json"}, Options{Command: "startup", JSON: true}},
+		{[]string{"update"}, Options{Command: "update"}},
+		{[]string{"update", "--yes", "--from", "dist"}, Options{Command: "update", Yes: true, From: "dist"}},
+		{[]string{"update", "-Check"}, Options{Command: "update", Check: true}},
 		{[]string{"uninstall", "Visual", "Studio", "Code", "--dry-run"}, Options{Command: "uninstall", Target: "Visual Studio Code", DryRun: true}},
 		{[]string{"--dry-run", "uninstall", "disk"}, Options{Command: "uninstall", Target: "disk", DryRun: true}},
 	}
@@ -69,6 +72,12 @@ func TestParseUsageErrors(t *testing.T) {
 		{"uninstall", "Slack", "--yes"},
 		{"uninstall", "Slack", "--json"},
 		{"apps", "--dry-run"},
+		{"--check"},
+		{"clean", "--from", "dist"},
+		{"update", "--check", "--yes"},
+		{"update", "--json"},
+		{"update", "--dry-run"},
+		{"update", "--from"},
 	} {
 		_, err := Parse(args)
 		if !errors.As(err, new(UsageError)) {

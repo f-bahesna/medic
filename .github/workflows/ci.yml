@@ -49,6 +49,8 @@ jobs:
           path: dist
       - name: Install from the release files, run from any folder, uninstall
         run: tests/macos-install.sh dist
+      - name: Update medic and a running Medic.app
+        run: tests/macos-update.sh
       - name: Menu bar app unit tests
         run: macos/test.sh
       - name: Build Medic.dmg, install the app from it, start it
@@ -106,3 +108,9 @@ jobs:
       - name: Install, run from any folder, uninstall (PowerShell 7)
         shell: pwsh
         run: ./tests/windows-install.ps1 -Dist dist
+      - name: Update the running medic.exe (Windows PowerShell 5.1)
+        shell: powershell
+        run: .\tests\windows-update.ps1 -Dist dist
+      - name: Update the running medic.exe (PowerShell 7)
+        shell: pwsh
+        run: ./tests/windows-update.ps1 -Dist dist
