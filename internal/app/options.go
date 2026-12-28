@@ -46,7 +46,7 @@ var minFreePattern = regexp.MustCompile(`(?i)^(\d+%|\d+(\.\d+)?([KMGT]B?)?)$`)
 // and PowerShell style (-DryRun), so commands from before 0.5 keep working on
 // both systems.
 func Parse(args []string) (Options, error) {
-	o := Options{OlderThan: 30, MinFree: "10%", LargeMB: 500}
+	o := Options{OlderThan: 30, LargeMB: 500}
 	legacyClean := false
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
@@ -148,6 +148,9 @@ func Parse(args []string) (Options, error) {
 	if o.Command == "" {
 		o.Command = "report"
 	}
+	if o.MinFree == "" && o.Command != "clean" { // clean has no minimum unless asked
+		o.MinFree = "10%"
+	}
 	return o, o.validate()
 }
 
@@ -174,7 +177,7 @@ func (o Options) validate() error {
 		return usagef("uninstall has no JSON output; 'medic apps --json' lists the apps")
 	case len(o.Only) > 0 && o.Command != "clean":
 		return usagef("--only only works with clean")
-	case !minFreePattern.MatchString(o.MinFree):
+	case o.MinFree != "" && !minFreePattern.MatchString(o.MinFree):
 		return usagef("--min-free: '%s' is not a size like 20G, 500M or 10%%", o.MinFree)
 	}
 	return nil
@@ -247,9 +250,11 @@ Options:
   --dry-run        clean, purge, uninstall: show what would happen, change nothing
   --yes            clean, purge: do not ask, take every listed item. update: do not ask
   --only LIST      clean: only these levels (safe, caution) or item ids, comma-separated.
-                   With --yes the default is safe.
+                   With --yes the default is safe, and stopped_container is only
+                   cleaned when named here.
   --older-than N   purge: only projects with no file changed in N days (default: 30, 0 for all)
   --min-free SIZE  check: free space needed, like 20G, 500M or 10%% (default: 10%%)
+                   clean: only clean when less than this is free
   --check          update: only look, exit with 1 when there is an update
   --from DIR|URL   update: use the release files from here instead of GitHub
   --no-color       Disable colored output (NO_COLOR is honored too)
@@ -260,7 +265,7 @@ PowerShell style works too: -DryRun, -Yes, -Only safe, -Json, -MinFree 20G.
 
 Safety levels:
   SAFE       Regenerated automatically. No data loss.
-  CAUTION    Regenerable, but you lose more than a cache (stopped containers,
+  CAUTION    You lose more than a cache (stopped containers and their data,
              locally installed artifacts) or it costs a long rebuild.
   REVIEW     May contain personal data. Reported only, never deleted.
 

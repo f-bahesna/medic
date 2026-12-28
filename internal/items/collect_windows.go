@@ -2,7 +2,6 @@ package items
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -54,7 +53,7 @@ func Collect(home string) []*Item {
 		}
 		list = append(list, WindowsInstallers(files, total))
 	}
-	return append(list, VolumeItems()...)
+	return append(list, ContainerItems()...)
 }
 
 // Describe fills in the commands that clean each item by hand.
@@ -124,14 +123,10 @@ func Clean(it *Item, home string, dry bool, p *ui.Printer) bool {
 			return true
 		}
 		return emptyRecycleBin()
-	case buildCacheID:
-		return cleanBuildCache(it, dry, p, readTool)
-	case "docker":
-		if exec.Command("docker", "info").Run() != nil {
-			p.Warn("Docker is not running. Start Docker Desktop and try again.")
-			return false
-		}
-		return run(p, dry, winToolCommand(it.ID)...)
+	case buildCacheID, stoppedID:
+		return cleanVolume(it, dry, p, readTool)
+	case imagesID, builderID, vmLogsID:
+		return runAll(it, dry, p)
 	case "npm", "pnpm", "go_mod", "nuget":
 		return run(p, dry, winToolCommand(it.ID)...)
 	case "delivery_opt":

@@ -41,8 +41,13 @@ type Item struct {
 	Commands  []string // commands that clean it by hand, from Describe
 	Inside    string   // ID of the item whose size already includes this one
 
-	volume *volume // the volume behind a build cache
+	volume *volume    // the volume behind a build cache or stopped container
+	run    [][]string // the commands that clean it, for items inside a virtual machine
 }
+
+// NeedsNaming reports whether 'clean --yes' leaves the item alone unless --only
+// has its id: it holds data that cannot be made again.
+func (it *Item) NeedsNaming() bool { return it.ID == stoppedID }
 
 // CanClean reports whether medic's cleanup may touch the item.
 func (it *Item) CanClean() bool { return it.Cleanable && it.Safety != Review }

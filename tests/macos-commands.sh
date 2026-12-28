@@ -77,6 +77,11 @@ cat >"$root/bin/podman" <<'SH'
 case "$*" in
   "volume ls"*) printf '%s|/v\n' buildx_buildkit_default_state old_db live_db ;;
   "system df -v") printf 'Local Volumes space usage:\n\nVOLUME NAME LINKS SIZE\nbuildx_buildkit_default_state 1 8.431GB\nold_db 0 2GB\nlive_db 1 3GB\n' ;;
+  "system df --format "*) echo 'Images|1.7GB (60%)' ;;
+  "machine list"*) echo '[{"Name":"dev","Running":true,"VMType":"applehv"}]' ;;
+  "machine ssh dev sudo du "*) echo "4200000000 /var/log/journal" ;;
+  "machine ssh dev cat /proc/meminfo") printf 'MemTotal: 5008628 kB\nMemAvailable: 2575028 kB\n' ;;
+  "machine ssh dev sudo "* | "image prune "*) echo "$*" >>"$PODMAN_FAKE/deleted" ;;
   "ps "*) echo a b ;;
   "inspect "*) cat "$PODMAN_FAKE/containers.json" ;;
   "rm "* | "volume rm "*) echo "$*" >>"$PODMAN_FAKE/deleted" ;;
@@ -96,16 +101,69 @@ builder exited
 with_podman report --quick --json | python3 -c 'import json, sys
 items = [i for i in json.load(sys.stdin)["items"] if i.get("inside") == "podman"]
 got = sorted((i["id"], i["safety"], i["bytes"], i["cleanable"]) for i in items)
-want = [("buildkit_cache", "SAFE", 8431000000, True), ("volume", "REVIEW", 2000000000, False), ("volume", "REVIEW", 3000000000, False)]
+want = [("buildkit_cache", "SAFE", 8431000000, True), ("unused_images", "CAUTION", 1700000000, True), ("vm_logs", "SAFE", 3990284800, True),
+        ("volume", "REVIEW", 2000000000, False), ("volume", "REVIEW", 3000000000, False)]
 sys.exit(got != want)' || fail "report --json lists the wrong container volumes"
 with_podman clean --yes --dry-run --only buildkit_cache >/dev/null
 [ ! -e "$root/deleted" ] || fail "clean --dry-run deleted a volume"
 builder running
 with_podman clean --yes >/dev/null
-[ ! -e "$root/deleted" ] || fail "clean deleted the cache of a running builder"
+if grep -q buildx "$root/deleted"; then fail "clean deleted the cache of a running builder"; fi
+rm "$root/deleted"
 builder exited
-with_podman clean --yes >/dev/null
+with_podman clean --yes --min-free 1M >/dev/null
+[ ! -e "$root/deleted" ] || fail "clean --min-free cleaned while enough space was free"
+blob "$home/.local/share/containers/podman/machine/applehv/cache/image"
+blob "$home/.local/share/containers/podman/machine/applehv/dev.raw"
+with_podman clean --yes --min-free 100% >/dev/null
+[ ! -e "$home/.local/share/containers/podman/machine/applehv/cache/image" ] || fail "clean kept the machine downloads"
+[ -f "$home/.local/share/containers/podman/machine/applehv/dev.raw" ] || fail "clean deleted the machine itself"
 [ "$(cat "$root/deleted")" = "rm buildx_buildkit_default
-volume rm buildx_buildkit_default_state" ] || fail "clean deleted something else than the idle build cache: $(cat "$root/deleted")"
+volume rm buildx_buildkit_default_state
+machine ssh dev sudo journalctl --rotate --vacuum-size=200M
+machine ssh dev sudo fstrim -v /var" ] || fail "clean --yes ran something else than the SAFE commands: $(cat "$root/deleted")"
+with_podman memory --json | python3 -c 'import json, sys
+vms = json.load(sys.stdin)["memory"]["container_vms"]
+sys.exit(vms != [{"name": "Podman machine dev", "total_bytes": 5128835072, "used_bytes": 2492006400, "suggested_bytes": 3758096384}])' || fail "memory --json has the wrong Podman machine"
+
+# A container that stopped long ago goes with its data, only when named.
+old=$(printf 'a%.0s' $(seq 64))
+sed -i.bak -e "s/buildx_buildkit_default_state/$old/g" "$root/bin/podman"
+cat >"$root/containers.json" <<JSON
+[{"Id":"a","Name":"old-pg","Config":{"Image":"postgres"},"State":{"Status":"exited","FinishedAt":"2024-01-01T00:00:00Z"},"Mounts":[{"Type":"volume","Name":"$old"}]}]
+JSON
+rm "$root/deleted"
+with_podman clean --yes --only caution >/dev/null
+if grep -q old-pg "$root/deleted"; then fail "clean --yes --only caution deleted a container with data"; fi
+rm "$root/deleted"
+with_podman clean --yes --only stopped_container >/dev/null
+[ "$(cat "$root/deleted")" = "rm old-pg
+volume rm $old
+machine ssh dev sudo fstrim -v /var" ] || fail "clean --only stopped_container ran: $(cat "$root/deleted")"
+
+# Docker connected to Colima: only the SAFE build cache goes, then a trim.
+cat >"$root/bin/docker" <<'SH'
+#!/bin/sh
+case "$*" in
+  "info "*) echo "Ubuntu 24.04|colima" ;;
+  "system df --format "*) printf 'Images|2GB (50%%)\nBuild Cache|3GB\n' ;;
+  "builder "* | "image "* | "system prune"*) echo "docker $*" >>"$PODMAN_FAKE/deleted" ;;
+  *) exit 1 ;;
+esac
+SH
+cat >"$root/bin/colima" <<'SH'
+#!/bin/sh
+case "$*" in
+  "list --json") echo '{"name":"default","status":"Running"}' ;;
+  *fstrim*) echo "colima $*" >>"$PODMAN_FAKE/deleted" ;;
+  *) exit 1 ;;
+esac
+SH
+printf '#!/bin/sh\nexit 1\n' >"$root/bin/podman"
+chmod +x "$root/bin/docker" "$root/bin/colima"
+rm "$root/deleted"
+with_podman clean --yes >/dev/null
+[ "$(cat "$root/deleted")" = "docker builder prune --all --force
+colima --profile default ssh -- sudo fstrim -a -v" ] || fail "clean --yes with Docker on Colima ran: $(cat "$root/deleted")"
 
 echo "OK: JSON parses, exit codes match, clean and purge only touch what they should"

@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/f-bahesna/medic/internal/items"
@@ -99,7 +100,7 @@ func (c *cmd) run() error {
 		return c.storageReport(c.o.Command == "report")
 	case "memory":
 		m := sysinfo.ReadMemory()
-		c.report.Memory = &m
+		c.report.Memory, c.report.VMs = &m, items.ReadVMs()
 		if c.o.JSON {
 			return c.writeJSON(jsonFromReport(c.report, false, false))
 		}
@@ -136,7 +137,7 @@ func (c *cmd) storageReport(withMemory bool) error {
 	r.Disks = sysinfo.ReadDisks()
 	if withMemory {
 		m := sysinfo.ReadMemory()
-		r.Memory = &m
+		r.Memory, r.VMs = &m, items.ReadVMs()
 	}
 	c.collectItems()
 	if !c.o.Quick {
@@ -209,6 +210,9 @@ func (c *cmd) reportFreed(before int64) {
 // SAFE with --yes).
 func (c *cmd) onlyMatches(it *items.Item) bool {
 	only := c.o.Only
+	if c.o.Yes && it.NeedsNaming() {
+		return slices.Contains(only, it.ID)
+	}
 	if len(only) == 0 && c.o.Yes {
 		only = []string{"safe"}
 	}
@@ -241,6 +245,16 @@ func (c *cmd) checkOnly(list []*items.Item) error {
 
 func (c *cmd) clean() error {
 	r, p := c.report, c.p
+	var need int64
+	if c.o.MinFree != "" {
+		disk := systemDisk()
+		need = minFreeBytes(c.o.MinFree, disk.Total, r.OS == "windows")
+		if disk.Free >= need {
+			p.Section("Clean up")
+			p.Note("Nothing cleaned: %s is free, at least the %s you asked for.", r.size(disk.Free), r.size(need))
+			return nil
+		}
+	}
 	c.progress.Show("installers and container volumes")
 	r.Items = items.Collect(c.home)
 	if err := c.checkOnly(r.Items); err != nil {
@@ -304,7 +318,7 @@ func (c *cmd) clean() error {
 		p.Note("Dry run: nothing will be changed.")
 	}
 	before := sysinfo.FreeBytes()
-	cleaned := 0
+	var cleaned []*items.Item
 	for _, n := range picked {
 		it := rows[n]
 		p.Printf("  %s\n", p.B(it.Label))
@@ -313,13 +327,17 @@ func (c *cmd) clean() error {
 			continue
 		}
 		if items.Clean(it, c.home, c.o.DryRun, p) {
-			cleaned++
+			cleaned = append(cleaned, it)
 		}
 	}
+	items.Trim(cleaned, c.o.DryRun, p)
 	if !c.o.DryRun {
-		p.Printf("\n  Cleaned %d item(s).", cleaned)
+		p.Printf("\n  Cleaned %d item(s).", len(cleaned))
 	}
 	c.reportFreed(before)
+	if !c.o.DryRun && sysinfo.FreeBytes() < need {
+		p.Warn("Still less than %s free. 'medic report' shows what else takes space.", r.size(need))
+	}
 	return nil
 }
 
@@ -421,13 +439,17 @@ func (c *cmd) purge() error {
 // medic check
 // ---------------------------------------------------------------------------
 
-func (c *cmd) check() error {
-	var disk sysinfo.Disk
+func systemDisk() sysinfo.Disk {
 	for _, d := range sysinfo.ReadDisks() {
 		if d.System {
-			disk = d
+			return d
 		}
 	}
+	return sysinfo.Disk{}
+}
+
+func (c *cmd) check() error {
+	disk := systemDisk()
 	mem := sysinfo.ReadMemory()
 	need := minFreeBytes(c.o.MinFree, disk.Total, c.report.OS == "windows")
 	diskOK := disk.Free >= need

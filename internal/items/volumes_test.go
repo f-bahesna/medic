@@ -181,22 +181,22 @@ func TestDescribeKeepsVolumeCommands(t *testing.T) {
 	}
 }
 
-func TestCleanBuildCache(t *testing.T) {
+func TestCleanVolume(t *testing.T) {
 	var out bytes.Buffer
 	p := ui.NewPrinter(&out, false)
 	it := volumeItems(collectVolumes(only("podman"), fake(nil)), time.Now())[0]
 
-	if !cleanBuildCache(it, true, p, fake(nil)) || !strings.Contains(out.String(), "would run: podman volume rm buildx_buildkit_default_state") {
+	if !cleanVolume(it, true, p, fake(nil)) || !strings.Contains(out.String(), "would run: podman volume rm buildx_buildkit_default_state") {
 		t.Errorf("dry run printed %q", out.String())
 	}
 	started := strings.Replace(containersJSON, `"exited"`, `"running"`, 1)
-	if cleanBuildCache(it, false, p, fake(map[string]string{"inspect": started})) {
+	if cleanVolume(it, false, p, fake(map[string]string{"inspect": started})) {
 		t.Error("cleaned the cache of a builder that started after the scan")
 	}
-	if cleanBuildCache(it, false, p, fake(map[string]string{"volume": "!"})) {
+	if cleanVolume(it, false, p, fake(map[string]string{"volume": "!"})) {
 		t.Error("cleaned while podman does not answer")
 	}
-	if cleanBuildCache(&Item{ID: buildCacheID}, false, p, fake(nil)) {
+	if cleanVolume(&Item{ID: buildCacheID}, false, p, fake(nil)) {
 		t.Error("cleaned an item without a volume")
 	}
 
@@ -212,11 +212,11 @@ func TestCleanBuildCache(t *testing.T) {
 	}
 	log := filepath.Join(dir, "log")
 	script(`echo "$*" >>"` + log + `"; exit 1`)
-	if cleanBuildCache(it, false, p, fake(nil)) {
+	if cleanVolume(it, false, p, fake(nil)) {
 		t.Error("reported success when podman rm failed")
 	}
 	script(`echo "$*" >>"` + log + `"`)
-	if !cleanBuildCache(it, false, p, fake(nil)) {
+	if !cleanVolume(it, false, p, fake(nil)) {
 		t.Error("reported failure")
 	}
 	got, _ := os.ReadFile(log)

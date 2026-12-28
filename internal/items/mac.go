@@ -13,7 +13,7 @@ import (
 // delete. Exact matches only.
 func macCleanableDirs(home string) []string {
 	L, AS := filepath.Join(home, "Library"), filepath.Join(home, "Library", "Application Support")
-	return []string{
+	return append([]string{
 		filepath.Join(L, "Caches"),
 		filepath.Join(L, "Logs"),
 		filepath.Join(L, "Containers/com.apple.mail/Data/Library/Mail Downloads"),
@@ -34,7 +34,7 @@ func macCleanableDirs(home string) []string {
 		filepath.Join(home, ".cargo/registry/src"),
 		filepath.Join(home, ".gradle/caches"),
 		filepath.Join(home, ".m2/repository"),
-	}
+	}, podmanDownloadDirs(home)...)
 }
 
 // MacItems lists the known locations on a Mac. has says whether a tool is
@@ -96,15 +96,18 @@ func MacItems(home string, has func(string) bool, conda, photos []string) []*Ite
 	add(&list, Item{ID: "maven", Safety: Caution, Label: "Maven local repository",
 		Note: "Also holds artifacts you built with 'mvn install', which are not re-downloadable.", Cleanable: true,
 		Paths: []string{filepath.Join(home, ".m2/repository")}})
-	add(&list, Item{ID: "docker", Safety: Caution, Label: "Docker Desktop disk image",
-		Note:      "Clean runs 'docker system prune': stopped containers, dangling images, build cache. Volumes are kept.",
-		Cleanable: has("docker"), Paths: []string{filepath.Join(L, "Containers/com.docker.docker/Data/vms")}})
+	add(&list, Item{ID: "docker", Safety: Review, Label: "Docker Desktop disk image",
+		Note:  "Holds your images and volumes; medic lists what it can clean inside while it runs. Uninstall Docker Desktop if unused.",
+		Paths: []string{filepath.Join(L, "Containers/com.docker.docker/Data/vms")}})
 
 	add(&list, Item{ID: "podman", Safety: Review, Label: "Podman machine (VM disk)",
-		Note:  "Holds your images and volumes; medic lists the volumes while it runs. Run 'podman system prune', or 'podman machine rm' if unused.",
+		Note:  "Holds your images and volumes; medic lists what it can clean inside while it runs. Run 'podman machine rm' if unused.",
 		Paths: []string{filepath.Join(home, ".local/share/containers/podman/machine")}})
+	add(&list, Item{ID: podmanDownloadsID, Safety: Safe, Label: "Podman machine downloads", Inside: "podman",
+		Note: "Images your machines were made from. Downloaded again when you make a new one.", Cleanable: true,
+		Paths: podmanDownloadDirs(home)})
 	add(&list, Item{ID: "colima", Safety: Review, Label: "Colima VM",
-		Note:  "Holds your images and volumes; medic lists the volumes while it runs. Run 'docker system prune', or 'colima delete' if unused.",
+		Note:  "Holds your images and volumes; medic lists what it can clean inside while it runs. Run 'colima delete' if unused.",
 		Paths: []string{filepath.Join(home, ".colima")}})
 	add(&list, Item{ID: "android_avd", Safety: Review, Label: "Android emulators",
 		Note: "Delete emulators you no longer use in Android Studio > Device Manager.", Paths: []string{filepath.Join(home, ".android/avd")}})
@@ -139,8 +142,8 @@ func MacInstallers(files []string, total int64) *Item {
 func DescribeMac(list []*Item, home string, hasContent func(string) bool) {
 	allowed := macCleanableDirs(home)
 	for _, it := range list {
-		if it.volume != nil {
-			continue // its commands name the volume, set by volumeItems
+		if it.volume != nil || it.run != nil {
+			continue // its commands are set where the item is made
 		}
 		it.Commands = nil
 		switch it.ID {
@@ -148,7 +151,7 @@ func DescribeMac(list []*Item, home string, hasContent func(string) bool) {
 			it.Commands = []string{`osascript -e 'tell application "Finder" to empty trash'`}
 		case "sim_devices":
 			it.Commands = []string{"xcrun simctl delete unavailable"}
-		case "npm", "pnpm", "go_mod", "conda", "docker":
+		case "npm", "pnpm", "go_mod", "conda":
 			it.Commands = []string{strings.Join(macToolCommand(it.ID), " ")}
 		case "installers":
 			// A list of single files, moved to the Trash by clean only.
@@ -168,6 +171,5 @@ func macToolCommand(id string) []string {
 		"pnpm":   {"pnpm", "store", "prune"},
 		"go_mod": {"go", "clean", "-modcache"},
 		"conda":  {"conda", "clean", "--all", "--yes"},
-		"docker": {"docker", "system", "prune", "--force"},
 	}[id]
 }

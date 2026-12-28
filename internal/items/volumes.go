@@ -18,12 +18,17 @@ import (
 // Podman and Docker volumes. They live inside a virtual machine's disk, so
 // they are read by asking the tool, which only answers while its machine runs.
 //
-// Only the state of a docker buildx builder is a cache for certain. Any other
-// volume may hold a database, even one no container uses, so it is REVIEW.
+// Only the state of a docker buildx builder is a cache for certain. The unnamed
+// volume of a container that stopped days ago goes with that container, when
+// you pick it. Any other volume may hold a database, even one no container
+// uses, so it is REVIEW.
 
 const (
 	buildCacheID = "buildkit_cache"
 	volumeID     = "volume"
+	stoppedID    = "stopped_container"
+
+	idleDays = 7 // a container stopped this long counts as no longer used
 )
 
 // engine is a container tool and the item whose disk holds its volumes.
@@ -33,6 +38,7 @@ type container struct {
 	id, name, image string
 	stopped         bool
 	finished        time.Time // zero when it never ran
+	volumes         int       // how many it uses
 }
 
 type volume struct {
@@ -48,7 +54,11 @@ type volume struct {
 type runTool func(args ...string) ([]byte, error)
 
 func readTool(args ...string) ([]byte, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	limit := 30 * time.Second
+	if len(args) > 2 && args[1] == "system" && args[2] == "df" {
+		limit = 2 * time.Minute // it measures every image and volume
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, args[0], args[1:]...)
 	cmd.WaitDelay = time.Second
@@ -158,10 +168,13 @@ func readContainers(e engine, run runTool) (map[string][]container, error) {
 		}
 		added := map[string]bool{}
 		for _, m := range c.Mounts {
-			if m.Type == "volume" && !added[m.Name] {
+			if m.Type == "volume" {
 				added[m.Name] = true
-				users[m.Name] = append(users[m.Name], u)
 			}
+		}
+		u.volumes = len(added)
+		for name := range added {
+			users[name] = append(users[name], u)
 		}
 	}
 	return users, nil
@@ -195,17 +208,21 @@ func parseVolumeUsage(out string) map[string]volumeUsage {
 	return sizes
 }
 
-var sizePattern = regexp.MustCompile(`^([0-9.]+(?:e\+?[0-9]+)?)([kKMGT]?)B$`)
+var sizePattern = regexp.MustCompile(`^([0-9.]+(?:e\+?[0-9]+)?)([kKMGT]?)(i?)B$`)
 
-// parseSize reads a size as the tools print it, in decimal units.
+// parseSize reads a size as the tools print it: 1.5GB is decimal, 1.5GiB is not.
 func parseSize(s string) (int64, bool) {
 	m := sizePattern.FindStringSubmatch(s)
 	if m == nil {
 		return 0, false
 	}
 	n, err := strconv.ParseFloat(m[1], 64)
-	mult := map[string]float64{"": 1, "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9, "T": 1e12}[m[2]]
-	return int64(math.Round(n * mult)), err == nil
+	base := 1000.0
+	if m[3] != "" {
+		base = 1024
+	}
+	power := map[string]float64{"": 0, "k": 1, "K": 1, "M": 2, "G": 3, "T": 4}[m[2]]
+	return int64(math.Round(n * math.Pow(base, power))), err == nil
 }
 
 var (
@@ -240,6 +257,16 @@ func (v *volume) isIdleBuildCache() bool {
 	return true
 }
 
+// isAbandoned reports whether the volume is unnamed and belongs to one
+// container that stopped at least idleDays ago and uses no other volume.
+func (v *volume) isAbandoned(now time.Time) bool {
+	if !anonymousName.MatchString(v.name) || v.links != 1 || len(v.containers) != 1 {
+		return false
+	}
+	c := v.containers[0]
+	return c.stopped && c.volumes == 1 && !c.finished.IsZero() && now.Sub(c.finished) >= idleDays*24*time.Hour
+}
+
 // removeCommands are the commands that delete the volume, and first the
 // stopped containers that hold it. Without --force they fail when a container
 // was started in the meantime.
@@ -269,6 +296,13 @@ func volumeItems(vols []volume, now time.Time) []*Item {
 			it.ID, it.Safety, it.Cleanable, it.volume = buildCacheID, Safe, true, v
 			it.Label = fmt.Sprintf("Build cache %s (%s)", short, e.name)
 			it.Note = "Image layers of docker buildx, " + v.lastUse(now) + ". The next build is slower."
+			for _, c := range v.removeCommands() {
+				it.Commands = append(it.Commands, strings.Join(c, " "))
+			}
+		case v.isAbandoned(now):
+			it.ID, it.Safety, it.Cleanable, it.volume = stoppedID, Caution, true, v
+			it.Label = fmt.Sprintf("Stopped container %s and its data (%s)", v.containers[0].name, e.name)
+			it.Note = "The data is " + v.lastUse(now) + ". Clean deletes both for good, also a database in it."
 			for _, c := range v.removeCommands() {
 				it.Commands = append(it.Commands, strings.Join(c, " "))
 			}
@@ -332,9 +366,10 @@ func (v *volume) lastUse(now time.Time) string {
 	return "used only by " + strings.Join(parts, ", ")
 }
 
-// cleanBuildCache deletes a build cache and its stopped builder. It looks
-// again first: a build may have started since the list was made.
-func cleanBuildCache(it *Item, dry bool, p *ui.Printer, read runTool) bool {
+// cleanVolume deletes a build cache or an abandoned volume, and first its
+// stopped container. It looks again before that: the container may have
+// started since the list was made.
+func cleanVolume(it *Item, dry bool, p *ui.Printer, read runTool) bool {
 	if it.volume == nil {
 		return false
 	}
@@ -342,7 +377,7 @@ func cleanBuildCache(it *Item, dry bool, p *ui.Printer, read runTool) bool {
 		if v.name != it.volume.name || v.mountpoint != it.volume.mountpoint {
 			continue
 		}
-		if !v.isIdleBuildCache() {
+		if !v.isIdleBuildCache() && !(it.ID == stoppedID && v.isAbandoned(time.Now())) {
 			break
 		}
 		for _, c := range v.removeCommands() {
@@ -350,7 +385,7 @@ func cleanBuildCache(it *Item, dry bool, p *ui.Printer, read runTool) bool {
 				return false
 			}
 		}
-		if !dry {
+		if !dry && v.engine.inside == "docker" { // Trim follows for the others
 			p.Note("The space is free inside %s now; its disk file may take longer to shrink.", v.engine.name)
 		}
 		return true
