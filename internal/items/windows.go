@@ -98,9 +98,9 @@ func WindowsItems(e Env, downloads string, recycle []string, has func(string) bo
 		Cleanable: true, Paths: []string{e.U + `\.gradle\caches`}})
 	add(&list, Item{ID: "maven", Safety: Caution, Label: "Maven local repository",
 		Note: "Also holds artifacts you built with 'mvn install', which are not re-downloadable.", Cleanable: true, Paths: []string{e.U + `\.m2\repository`}})
-	add(&list, Item{ID: "docker", Safety: Caution, Label: "Docker Desktop data",
-		Note:      "Clean runs 'docker system prune': stopped containers, dangling images, build cache. Volumes are kept.",
-		Cleanable: has("docker"), Paths: []string{e.L + `\Docker\wsl`}})
+	add(&list, Item{ID: "docker", Safety: Review, Label: "Docker Desktop data",
+		Note:  "Holds your images and volumes; medic lists what it can clean inside while it runs. Uninstall Docker Desktop if unused.",
+		Paths: []string{e.L + `\Docker\wsl`}})
 
 	add(&list, Item{ID: "system_temp", Safety: Safe, Label: "Windows temporary files",
 		Note: "System-wide temp folder. Files still in use are skipped.", Cleanable: true, Admin: true, Paths: []string{e.W + `\Temp`}})
@@ -160,14 +160,14 @@ func (e Env) EnvPath(path string) string {
 func DescribeWindows(list []*Item, e Env, hasContent, isFile func(string) bool, expand func([]string) []string) {
 	dirs, _ := winCleanableDirs(e, expand)
 	for _, it := range list {
-		if it.volume != nil {
+		if it.volume != nil || it.run != nil {
 			continue // its commands name the volume, set by volumeItems
 		}
 		it.Commands = nil
 		switch it.ID {
 		case "recycle_bin":
 			it.Commands = []string{`powershell -NoProfile -Command "Clear-RecycleBin -Force"`}
-		case "npm", "pnpm", "go_mod", "nuget", "docker":
+		case "npm", "pnpm", "go_mod", "nuget":
 			it.Commands = []string{strings.Join(winToolCommand(it.ID), " ")}
 		case "delivery_opt":
 			it.Commands = []string{"Delete-DeliveryOptimizationCache -Force"}
@@ -196,6 +196,5 @@ func winToolCommand(id string) []string {
 		"pnpm":   {"pnpm", "store", "prune"},
 		"go_mod": {"go", "clean", "-modcache"},
 		"nuget":  {"dotnet", "nuget", "locals", "all", "--clear"},
-		"docker": {"docker", "system", "prune", "--force"},
 	}[id]
 }

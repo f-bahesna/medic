@@ -9,7 +9,7 @@ Medic.app, the Mac menu bar app, is a Swift package in `macos/` with no dependen
 | --- | --- |
 | `cmd/medic` | The program's entry point |
 | `internal/app` | Commands, options, text and JSON output |
-| `internal/items` | The known locations: `mac.go` and `windows.go` hold the lists, `collect_*.go` the system calls and cleanup, `volumes.go` the Podman and Docker volumes |
+| `internal/items` | The known locations: `mac.go` and `windows.go` hold the lists, `collect_*.go` the system calls and cleanup, `volumes.go` the Podman and Docker volumes, `vm.go` the rest of the virtual machines they run in |
 | `internal/scan` | Breakdowns, dev folders, large files and purge |
 | `internal/apps` | Installed apps and what they leave behind, for apps and uninstall |
 | `internal/update` | Finding, checking and installing the latest release, for update |

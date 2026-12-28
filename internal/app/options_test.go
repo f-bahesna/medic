@@ -19,6 +19,7 @@ func TestParse(t *testing.T) {
 		{[]string{"clean", "--yes", "--only", "safe,NPM"}, Options{Command: "clean", Yes: true, Only: []string{"safe", "npm"}}},
 		{[]string{"clean", "-Yes", "-Only", "safe", "--only=caution"}, Options{Command: "clean", Yes: true, Only: []string{"safe", "caution"}}},
 		{[]string{"purge", "--older-than", "0", "--dev-dir", "a,b", "-DevDir", "c"}, Options{Command: "purge", OlderThan: 0, DevDirs: []string{"a", "b", "c"}}},
+		{[]string{"clean", "--yes", "--min-free", "20G"}, Options{Command: "clean", Yes: true, MinFree: "20G"}},
 		{[]string{"check", "-MinFree", "20G", "-Json"}, Options{Command: "check", MinFree: "20G", JSON: true}},
 		{[]string{"--large", "2000", "--quick"}, Options{Command: "report", LargeMB: 2000, Quick: true}},
 		{[]string{"-LargeMB", "100"}, Options{Command: "report", LargeMB: 100}},
@@ -38,7 +39,7 @@ func TestParse(t *testing.T) {
 			continue
 		}
 		want := tt.want
-		if want.MinFree == "" {
+		if want.MinFree == "" && want.Command != "clean" {
 			want.MinFree = "10%"
 		}
 		if want.LargeMB == 0 {
@@ -63,6 +64,7 @@ func TestParseUsageErrors(t *testing.T) {
 		{"startup", "--dry-run"},
 		{"purge", "--only", "safe"},
 		{"check", "--min-free", "lots"},
+		{"clean", "--min-free", "lots"},
 		{"--large"},
 		{"--large", "0"},
 		{"--older-than", "-1"},

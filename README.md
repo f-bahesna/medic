@@ -121,7 +121,7 @@ Answer `1,3`, `2-5`, `all` or `safe`, then confirm once.
 | `--yes` | clean, purge | Do not ask. Without `--only`, `clean` takes SAFE items only |
 | `--only safe,npm` | clean | Limit to these levels or item ids |
 | `--older-than 90` | purge | Project age in days, `0` for all projects |
-| `--min-free 20G` | check | Free space needed, as a size or a percentage |
+| `--min-free 20G` | check, clean | Free space needed, as a size or a percentage. `clean` does nothing when that much is free |
 | `--json` | report, disk, memory, purge, check, apps, startup | Machine-readable output, sizes in bytes |
 | `--quick` | report, disk | Skip the slow scans |
 | `--dev-dir ~/work` | report, disk, purge | Also scan this project folder |
@@ -192,6 +192,7 @@ Apple's own apps, Windows system components and Microsoft Store apps are not lis
 - **Memory**: RAM in use, swap or page file, memory pressure, top apps by memory.
 - **Space hogs**: known cache and data locations, with size, safety level and a one-line explanation.
 - **Container volumes**: Podman and Docker volumes, what uses them and since when that stopped, while Podman or Docker runs.
+- **Container virtual machines**: unused images, build cache and system logs you can clean in Podman, Docker Desktop and Colima, and in `medic memory` how much memory each uses now.
 - **Breakdown**: the biggest folders in `~/Library` (Mac) or `AppData` (Windows).
 - **Dev dependencies**: `node_modules` and Python venvs in your project folders (`~/dev`, `~/Projects`, `~/code` and similar).
 - **Delete commands**: the exact command to clean each SAFE and CAUTION item by hand.
@@ -203,16 +204,19 @@ Apple's own apps, Windows system components and Microsoft Store apps are not lis
 | Level | Meaning | Cleaned by medic? |
 | --- | --- | --- |
 | `SAFE` | Regenerated automatically: caches, logs, temp files, build output | Yes, after you confirm |
-| `CAUTION` | Regenerable, but you lose more than a cache: stopped Docker containers, local Maven artifacts | Yes, after you confirm |
+| `CAUTION` | You lose more than a cache: stopped containers, unused images, local Maven artifacts | Yes, after you confirm |
 | `REVIEW` | May contain your data: Downloads, phone backups, Photos, virtual machines, container volumes | Never |
 
 How `clean` and `purge` stay safe:
 
-- A tool's own cleanup command is used when it has one (`npm cache clean`, `go clean -modcache`, `docker system prune`).
+- A tool's own cleanup command is used when it has one (`npm cache clean`, `go clean -modcache`, `docker builder prune`).
 - Otherwise only the contents of folders on a fixed allowlist are deleted.
 - `purge` only deletes a folder when the file that proves what it is sits next to it (`package.json`, `Cargo.toml`, `pom.xml`, `build.gradle`) or inside it (`pyvenv.cfg`).
 - Of the container volumes, only a `docker buildx` build cache whose builder is stopped is `SAFE`.
-  Any other volume can hold a database, even one no container uses, so medic shows the command and leaves it to you.
+- A container that stopped 7 or more days ago is `CAUTION` together with its unnamed volume, which can hold a database.
+  `--yes` skips it unless you name it: `--only stopped_container`.
+- Any other volume can hold a database, even one no container uses, so medic shows the command and leaves it to you.
+- After cleaning inside a Podman or Colima machine, medic runs `fstrim` in it, so your Mac gets the space back at once.
 - Symlinks and junctions are never followed.
 - Installers in Downloads go to the Trash or Recycle Bin, so you can restore them.
 

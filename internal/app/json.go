@@ -34,6 +34,14 @@ type jsonMemory struct {
 	SwapTotalBytes int64     `json:"swap_total_bytes"`
 	Pressure       string    `json:"pressure"`
 	TopApps        []jsonApp `json:"top_apps"`
+	ContainerVMs   []jsonVM  `json:"container_vms,omitempty"`
+}
+
+type jsonVM struct {
+	Name           string `json:"name"`
+	TotalBytes     int64  `json:"total_bytes"`
+	UsedBytes      int64  `json:"used_bytes"`
+	SuggestedBytes int64  `json:"suggested_bytes,omitempty"`
 }
 
 type jsonItem struct {
@@ -115,7 +123,10 @@ func jsonFromReport(r *Report, withDisks, withItems bool) jsonReport {
 		for _, a := range m.TopApps {
 			apps = append(apps, jsonApp{a.Name, a.Bytes, a.Processes})
 		}
-		out.Memory = &jsonMemory{m.Total, m.Used, m.Cached, m.SwapUsed, m.SwapTotal, m.Pressure, apps}
+		out.Memory = &jsonMemory{m.Total, m.Used, m.Cached, m.SwapUsed, m.SwapTotal, m.Pressure, apps, nil}
+		for _, vm := range r.VMs {
+			out.Memory.ContainerVMs = append(out.Memory.ContainerVMs, jsonVM{vm.Name, vm.Total, vm.Used, vm.Suggested()})
+		}
 	}
 	if withItems {
 		list := []jsonItem{}

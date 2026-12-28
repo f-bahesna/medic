@@ -24,6 +24,7 @@ type Report struct {
 
 	Disks      []sysinfo.Disk
 	Memory     *sysinfo.Memory
+	VMs        []items.VM // running virtual machines for containers
 	Items      []*items.Item
 	Breakdowns []Breakdown
 	Scanned    bool // the slow scans ran (no --quick)
@@ -193,6 +194,18 @@ func RenderMemory(p *ui.Printer, r *Report) {
 			p.Printf(" %s", p.G(fmt.Sprintf("(%d processes)", a.Processes)))
 		}
 		p.Printf("\n")
+	}
+
+	for _, vm := range r.VMs {
+		what := "in use inside it now"
+		if vm.ContainersOnly {
+			what = "in use by its containers now"
+		}
+		p.Printf("\n  %s\n    %-10s %s, of %s it can use\n", p.B(vm.Name), size(vm.Used), what, size(vm.Total))
+		if s := vm.Suggested(); s > 0 {
+			p.Note("%s is enough for what runs in it now. Check again at your busiest moment, then resize.", size(s))
+			p.Note("This stops its containers: %s", vm.Resize())
+		}
 	}
 
 	switch {

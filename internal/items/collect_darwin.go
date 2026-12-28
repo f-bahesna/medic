@@ -35,7 +35,7 @@ func Collect(home string) []*Item {
 		}
 		list = append(list, MacInstallers(files, total))
 	}
-	return append(list, VolumeItems()...)
+	return append(list, ContainerItems()...)
 }
 
 // Describe fills in the commands that clean each item by hand.
@@ -66,14 +66,10 @@ func Clean(it *Item, home string, dry bool, p *ui.Printer) bool {
 		return emptyTrash(filepath.Join(home, ".Trash"), dry, p)
 	case "sim_devices":
 		return run(p, dry, "xcrun", "simctl", "delete", "unavailable")
-	case buildCacheID:
-		return cleanBuildCache(it, dry, p, readTool)
-	case "docker":
-		if exec.Command("docker", "info").Run() != nil {
-			p.Warn("Docker is not running. Start Docker Desktop and try again.")
-			return false
-		}
-		return run(p, dry, macToolCommand(it.ID)...)
+	case buildCacheID, stoppedID:
+		return cleanVolume(it, dry, p, readTool)
+	case imagesID, builderID, vmLogsID:
+		return runAll(it, dry, p)
 	case "npm", "pnpm", "go_mod", "conda":
 		return run(p, dry, macToolCommand(it.ID)...)
 	case "installers":
