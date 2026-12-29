@@ -38,6 +38,15 @@ try {
 
     $r = Invoke-Update @('-Check', '-From', $Dist)
     if ($r.Code -ne 0) { throw "FAIL: update -Check wants to update the latest version: $($r.Out)" }
+
+    # winget keeps its own record: medic names its command and changes nothing.
+    $medic = Join-Path $dir 'Microsoft\WinGet\Packages\f-bahesna.medic_test\medic.exe'
+    Push-Location (Join-Path $PSScriptRoot '..')
+    try { go build -ldflags '-X main.version=0.0.1' -o $medic ./cmd/medic } finally { Pop-Location }
+    if ($LASTEXITCODE -ne 0) { throw 'FAIL: go build' }
+    $r = Invoke-Update @('-Yes', '-From', $Dist)
+    if ($r.Code -ne 1 -or $r.Out -notmatch 'winget upgrade') { throw "FAIL: update does not leave medic to winget: $($r.Out)" }
+    if ((& $medic -Version) -ne 'medic 0.0.1') { throw 'FAIL: update replaced the medic that winget installed' }
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue }
 
 'OK: replaces the running medic.exe, changes nothing with -Check or a tampered download'

@@ -115,6 +115,18 @@ sleep 2
 out=$(run "$root/local" update --check --from "$root/dist") && fail "update --check has nothing for a local build"
 grep -q 'local build' <<<"$out" || fail "update does not say that it replaces a local build: $out"
 
+# Homebrew keeps its own record: medic names its command and replaces only the app.
+install_old
+brewed="$root/Cellar/medic/1.0.0/bin/medic"
+mkdir -p "$(dirname "$brewed")"
+mv "$medic" "$brewed" && ln -s "$brewed" "$medic"
+if out=$(run "$medic" update --yes --from "$root/dist" 2>&1); then fail "update hides that Homebrew has to update medic"; fi
+grep -q 'brew upgrade medic' <<<"$out" || fail "update does not name the Homebrew command: $out"
+[ "$(versions)" = "medic 1.0.0 medic 1.1.0" ] || fail "after the update of a Homebrew medic: $(versions)"
+if out=$(run "$medic" update --yes --from "$root/dist" 2>&1); then fail "update has nothing to say about an old Homebrew medic"; fi
+cp "$root/1.1.0/medic" "$brewed"
+run "$medic" update --check --from "$root/dist" >/dev/null || fail "update --check wants to update the latest Homebrew medic"
+
 install_old
 rm "$medic" && ln -s "$app/Contents/Helpers/medic" "$medic"
 run "$medic" update --yes --from "$root/dist" >/dev/null || fail "the update of a linked command failed"

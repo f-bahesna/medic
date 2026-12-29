@@ -18,6 +18,7 @@ Medic.app, the Mac menu bar app, is a Swift package in `macos/` with no dependen
 | `internal/ui` | Colors, sizes and the numbered picker |
 | `install.sh`, `install.ps1` | Installers |
 | `tools/dist.sh` | Builds the release archives and `SHA256SUMS` |
+| `tools/packages.sh` | Writes the Homebrew formula and winget manifest of a release |
 | `macos/Sources/MedicBarCore` | Medic.app's readings of CPU, memory, disk and processes, and installing the `medic` command, without AppKit |
 | `macos/Sources/MedicBar` | Medic.app's menu bar item and menu |
 | `macos/Art/draw.swift` | Draws the app icon and the DMG window, so there are no image files to keep in sync |
@@ -77,3 +78,18 @@ CI runs all of this on macOS and Windows.
 Merge, then push a tag: `git tag v0.5.0 && git push origin v0.5.0`.
 The tag is the version medic reports.
 The release workflow builds the archives with `tools/dist.sh` and `Medic.dmg` with `tools/macapp.sh`, and publishes them with the installers and `SHA256SUMS`.
+
+### Homebrew and winget
+
+Neither lists medic yet, so the README does not mention installing from them.
+After a release, write the files for both from its checksums:
+
+```sh
+curl -fsSLO https://github.com/f-bahesna/medic/releases/download/v0.9.0/SHA256SUMS
+tools/packages.sh 0.9.0 SHA256SUMS packages
+```
+
+- **Homebrew**: copy `packages/homebrew/medic.rb` to `Formula/medic.rb` in a public `f-bahesna/homebrew-tap` repository.
+  Then `brew install f-bahesna/tap/medic` works.
+- **winget**: on Windows, check with `winget validate --manifest packages\winget`.
+  Then open a pull request on `microsoft/winget-pkgs` with the three files in `manifests/f/f-bahesna/medic/0.9.0/`.
