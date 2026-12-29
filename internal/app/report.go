@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/f-bahesna/medic/internal/items"
 	"github.com/f-bahesna/medic/internal/scan"
@@ -24,7 +25,8 @@ type Report struct {
 
 	Disks      []sysinfo.Disk
 	Memory     *sysinfo.Memory
-	VMs        []items.VM // running virtual machines for containers
+	VMs        []items.VM        // running virtual machines for containers
+	Sessions   []sysinfo.Session // AI coding sessions
 	Items      []*items.Item
 	Breakdowns []Breakdown
 	Scanned    bool // the slow scans ran (no --quick)
@@ -196,6 +198,7 @@ func RenderMemory(p *ui.Printer, r *Report) {
 		p.Printf("\n")
 	}
 
+	renderSessions(p, r)
 	for _, vm := range r.VMs {
 		what := "in use inside it now"
 		if vm.ContainersOnly {
@@ -218,6 +221,49 @@ func RenderMemory(p *ui.Printer, r *Report) {
 	default:
 		p.Note("High \"in use\" memory is normal. Only memory pressure tells you if RAM is a problem.")
 	}
+}
+
+func renderSessions(p *ui.Printer, r *Report) {
+	if len(r.Sessions) == 0 {
+		return
+	}
+	p.Printf("\n  %s %s\n", p.B("AI sessions"), p.G("(Claude Code, with everything each one started)"))
+	idle := 0
+	for _, s := range r.Sessions {
+		what := s.Status
+		switch {
+		case s.Status == "unknown":
+			what = "status unknown"
+		case s.Status == "background":
+			what = "done, but left commands running in the background"
+		case s.IdleLong():
+			idle++
+			what = "idle for " + ago(s.For)
+		case s.MaybeStuck():
+			what = p.Yellow + "working, but no change for " + ago(s.For) + ": may be stuck" + p.Reset
+		}
+		if s.Commands > 0 && s.OldestFor >= time.Hour {
+			what += fmt.Sprintf(", oldest command runs for %s", ago(s.OldestFor))
+		}
+		p.Printf("    %-10s %-20s %s\n", ui.Size(s.Bytes, ui.Binary), filepath.Base(s.Folder), what)
+	}
+	if idle > 0 {
+		p.Note("%d session(s) idle for an hour or more. Close them in their terminal; 'claude --resume' opens them again.", idle)
+	}
+}
+
+// ago says how long something lasts, in its biggest unit.
+func ago(d time.Duration) string {
+	n, unit := int(d.Minutes()), "minute"
+	if d >= 48*time.Hour {
+		n, unit = int(d.Hours()/24), "day"
+	} else if d >= time.Hour {
+		n, unit = int(d.Hours()), "hour"
+	}
+	if n != 1 {
+		unit += "s"
+	}
+	return fmt.Sprintf("%d %s", n, unit)
 }
 
 func (r *Report) itemNote(it *items.Item) string {

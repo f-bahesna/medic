@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -192,6 +193,36 @@ func readApps() ([]App, int64) {
 // also counts DLLs and other memory shared with other processes, once for
 // each of them.
 func appMemory() (sum map[string]int64, count map[string]int, compressed int64) {
+	ok := eachProcess(func(p *windows.SYSTEM_PROCESS_INFORMATION) {
+		if sum == nil {
+			sum, count = map[string]int64{}, map[string]int{}
+		}
+		name := strings.TrimSuffix(p.ImageName.String(), ".exe")
+		if name == "Memory Compression" {
+			compressed = int64(p.WorkingSetSize)
+		}
+		sum[name] += p.WorkingSetPrivateSize
+		count[name]++
+	})
+	if !ok {
+		return nil, nil, 0
+	}
+	return sum, count, compressed
+}
+
+// processes lists what runs now. Windows does not tell the arguments.
+func processes() map[int]process {
+	procs := map[int]process{}
+	eachProcess(func(p *windows.SYSTEM_PROCESS_INFORMATION) {
+		started := windows.Filetime{LowDateTime: uint32(p.CreateTime), HighDateTime: uint32(p.CreateTime >> 32)}
+		procs[int(p.UniqueProcessID)] = process{parent: int(p.InheritedFromUniqueProcessID),
+			started: time.Unix(0, started.Nanoseconds()), bytes: p.WorkingSetPrivateSize}
+	})
+	return procs
+}
+
+// eachProcess calls fn for every process, or returns false.
+func eachProcess(fn func(*windows.SYSTEM_PROCESS_INFORMATION)) bool {
 	size := uint32(1 << 20)
 	var buf []byte
 	for {
@@ -202,27 +233,20 @@ func appMemory() (sum map[string]int64, count map[string]int, compressed int64) 
 			break
 		}
 		if err != windows.STATUS_INFO_LENGTH_MISMATCH || size > 64<<20 {
-			return nil, nil, 0
+			return false
 		}
 		size = max(size*2, n+64<<10)
 	}
-	sum, count = map[string]int64{}, map[string]int{}
 	for off := uintptr(0); ; {
 		p := (*windows.SYSTEM_PROCESS_INFORMATION)(unsafe.Pointer(&buf[off]))
 		if p.UniqueProcessID != 0 {
-			name := strings.TrimSuffix(p.ImageName.String(), ".exe")
-			if name == "Memory Compression" {
-				compressed = int64(p.WorkingSetSize)
-			}
-			sum[name] += p.WorkingSetPrivateSize
-			count[name]++
+			fn(p)
 		}
 		if p.NextEntryOffset == 0 {
-			break
+			return true
 		}
 		off += uintptr(p.NextEntryOffset)
 	}
-	return sum, count, compressed
 }
 
 // IsAdmin reports whether medic runs elevated ("Run as administrator").

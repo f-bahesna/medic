@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/unix"
@@ -146,6 +147,17 @@ func readApps() []App {
 		count[name]++
 	}
 	return topApps(sum, count)
+}
+
+// processes lists what runs now, with the memory of this user's processes.
+func processes() map[int]process {
+	now := time.Now()
+	procs := parseProcesses(output("ps", "-axo", "pid=,ppid=,etime=,args="), now)
+	for pid, p := range procs {
+		p.bytes, _ = footprint(pid)
+		procs[pid] = p
+	}
+	return procs
 }
 
 // footprint is a process's physical footprint to the byte, as

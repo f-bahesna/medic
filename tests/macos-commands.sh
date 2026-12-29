@@ -3,6 +3,7 @@
 # follow the contract, clean --yes only touches what --only picks, and purge
 # only deletes dependency folders of inactive projects, never through a symlink.
 set -euo pipefail
+unset CLAUDE_CONFIG_DIR # the AI sessions of whoever runs this
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
 root=$(mktemp -d)
@@ -68,6 +69,23 @@ run purge --yes >/dev/null
 
 run purge --yes --older-than 0 >/dev/null
 [ ! -e "$home/dev/new-web/node_modules" ] || fail "purge --older-than 0 kept node_modules of an active project"
+
+# An AI session: a running process with a session file. A file left by a crashed
+# session, whose process number belongs to a newer program now, is skipped.
+mkdir -p "$home/.claude-work/sessions"
+sleep 300 &
+session=$!
+trap 'kill "$session" 2>/dev/null || true; rm -rf "$root"' EXIT
+now=$(date +%s)
+session_file() { echo "{\"pid\":$2,\"cwd\":\"/dev/shop\",\"status\":\"idle\",\"startedAt\":${3}000,\"statusUpdatedAt\":$((now - 7200))000}" >"$home/.claude-work/sessions/$1.json"; }
+session_file live "$session" "$now"
+session_file crashed "$$" "$((now - 86400))"
+echo broken >"$home/.claude-work/sessions/broken.json"
+run memory --json | python3 -c 'import json, sys
+s = json.load(sys.stdin)["memory"]["ai_sessions"]
+sys.exit([(x["folder"], x["status"], x["status_seconds"] // 60, x["commands"]) for x in s] != [("/dev/shop", "idle", 120, 0)])' || fail "memory --json lists the wrong AI sessions"
+grep -q 'shop .*idle for 2 hours' <<<"$(run memory)" || fail "memory does not show the idle AI session"
+kill "$session"
 
 # A stand-in podman with one idle build cache, one database that lost its
 # container and one volume in use. It logs every command that deletes.

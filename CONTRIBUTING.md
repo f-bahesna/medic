@@ -13,7 +13,7 @@ Medic.app, the Mac menu bar app, is a Swift package in `macos/` with no dependen
 | `internal/scan` | Breakdowns, dev folders, large files and purge |
 | `internal/apps` | Installed apps and what they leave behind, for apps and uninstall |
 | `internal/update` | Finding, checking and installing the latest release, for update |
-| `internal/sysinfo` | Disks, memory and the computer's name, per system |
+| `internal/sysinfo` | Disks, memory and the computer's name, per system, and Claude Code's sessions in `sessions.go` |
 | `internal/fsx` | Measuring and deleting without following links |
 | `internal/ui` | Colors, sizes and the numbered picker |
 | `install.sh`, `install.ps1` | Installers |

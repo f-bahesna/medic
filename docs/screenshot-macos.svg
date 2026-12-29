@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="890" height="1748" viewBox="0 0 890 1748" role="img" aria-label="Example medic output on macOS, with sample data">
-<rect width="890" height="1748" rx="10" fill="#1e1f22"/>
-<rect width="890" height="34" rx="10" fill="#2b2d31"/>
-<rect y="24" width="890" height="10" fill="#2b2d31"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1002" height="1856" viewBox="0 0 1002 1856" role="img" aria-label="Example medic output on macOS, with sample data">
+<rect width="1002" height="1856" rx="10" fill="#1e1f22"/>
+<rect width="1002" height="34" rx="10" fill="#2b2d31"/>
+<rect y="24" width="1002" height="10" fill="#2b2d31"/>
 <circle cx="20" cy="17" r="6" fill="#ff5f57"/>
 <circle cx="40" cy="17" r="6" fill="#febc2e"/>
 <circle cx="60" cy="17" r="6" fill="#28c840"/>
-<text x="445.0" y="22" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#9da1a8">Terminal - medic</text>
+<text x="501.0" y="22" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#9da1a8">Terminal - medic</text>
 <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Cascadia Mono', monospace" font-size="13" fill="#d7dae0" xml:space="preserve">
 <tspan x="20" y="58"><tspan fill="#98c379">~ $ </tspan>medic --quick</tspan>
 <tspan x="20" y="94"><tspan fill="#ffffff" font-weight="bold">medic 0.5.0</tspan> <tspan fill="#7f848e">- MacBook Air, macOS 15.5</tspan></tspan>
@@ -39,53 +39,58 @@
 <tspan x="20" y="652">    214 MB     Finder</tspan>
 <tspan x="20" y="670">    176 MB     WindowServer</tspan>
 <tspan x="20" y="688">    38 MB      trustd</tspan>
-<tspan x="20" y="706">  <tspan fill="#7f848e">High 'used' memory is normal on macOS. Only memory pressure tells you if RAM is a problem.</tspan></tspan>
-<tspan x="20" y="742"><tspan fill="#56b6c2" font-weight="bold">Space hogs</tspan></tspan>
-<tspan x="20" y="760"><tspan fill="#7f848e">------------------------------------------------------------</tspan></tspan>
-<tspan x="20" y="778">  <tspan fill="#7f848e">SIZE       SAFETY   WHAT</tspan></tspan>
-<tspan x="20" y="796">  24.3 GB    <tspan fill="#e06c75">REVIEW </tspan>  <tspan fill="#ffffff" font-weight="bold">Photos library (Photos Library.photoslibrary)</tspan></tspan>
-<tspan x="20" y="814">                      <tspan fill="#7f848e">Never delete files inside it. Use the Photos app or iCloud 'Optimize Mac Storage'.</tspan></tspan>
-<tspan x="20" y="832">                      <tspan fill="#7f848e">~/Pictures/Photos Library.photoslibrary</tspan></tspan>
-<tspan x="20" y="850">  14.8 GB    <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">User app caches</tspan></tspan>
-<tspan x="20" y="868">                      <tspan fill="#7f848e">Apps rebuild these on demand. Quit apps before cleaning.</tspan></tspan>
-<tspan x="20" y="886">                      <tspan fill="#7f848e">~/Library/Caches</tspan></tspan>
-<tspan x="20" y="904">  9.6 GB     <tspan fill="#e06c75">REVIEW </tspan>  <tspan fill="#ffffff" font-weight="bold">Docker Desktop disk image</tspan></tspan>
-<tspan x="20" y="922">                      <tspan fill="#7f848e">Holds your images and volumes; medic lists what it can clean inside while it runs. </tspan></tspan>
-<tspan x="20" y="940"><tspan fill="#7f848e">Uninstall Docker Desktop if unused.</tspan></tspan>
-<tspan x="20" y="958">                      <tspan fill="#7f848e">~/Library/Containers/com.docker.docker/Data/vms</tspan></tspan>
-<tspan x="20" y="976">  7.2 GB     <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">Xcode DerivedData</tspan></tspan>
-<tspan x="20" y="994">                      <tspan fill="#7f848e">Build intermediates. The next build is slower, nothing is lost.</tspan></tspan>
-<tspan x="20" y="1012">                      <tspan fill="#7f848e">~/Library/Developer/Xcode/DerivedData</tspan></tspan>
-<tspan x="20" y="1030">  5.1 GB     <tspan fill="#e06c75">REVIEW </tspan>  <tspan fill="#ffffff" font-weight="bold">iPhone / iPad backups</tspan></tspan>
-<tspan x="20" y="1048">                      <tspan fill="#7f848e">Delete old backups in Finder &gt; your device &gt; Manage Backups, never by hand.</tspan></tspan>
-<tspan x="20" y="1066">                      <tspan fill="#7f848e">~/Library/Application Support/MobileSync/Backup</tspan></tspan>
-<tspan x="20" y="1084">  2.4 GB     <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">npm cache</tspan></tspan>
-<tspan x="20" y="1102">                      <tspan fill="#7f848e">Packages are downloaded again when needed.</tspan></tspan>
-<tspan x="20" y="1120">                      <tspan fill="#7f848e">~/.npm/_cacache</tspan></tspan>
-<tspan x="20" y="1138">  1.9 GB     <tspan fill="#e5c07b">CAUTION</tspan>  <tspan fill="#ffffff" font-weight="bold">Installer files (6 .dmg/.pkg/.xip/.iso)</tspan></tspan>
-<tspan x="20" y="1156">                      <tspan fill="#7f848e">Rarely needed after installing. Clean moves them to the Trash, so it can be undone.</tspan></tspan>
-<tspan x="20" y="1174">                      <tspan fill="#7f848e">~/Downloads</tspan></tspan>
-<tspan x="20" y="1210"><tspan fill="#56b6c2" font-weight="bold">Delete commands</tspan></tspan>
-<tspan x="20" y="1228"><tspan fill="#7f848e">------------------------------------------------------------</tspan></tspan>
-<tspan x="20" y="1246">  <tspan fill="#7f848e">Prefer 'medic clean': it asks first and only touches allowlisted folders.</tspan></tspan>
-<tspan x="20" y="1264">  <tspan fill="#7f848e">To clean by hand, quit the related apps and copy the command under an item.</tspan></tspan>
-<tspan x="20" y="1300">  <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">User app caches</tspan> <tspan fill="#7f848e">(14.8 GB)</tspan></tspan>
-<tspan x="20" y="1318">    rm -rf "$HOME/Library/Caches"/*</tspan>
-<tspan x="20" y="1354">  <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">Xcode DerivedData</tspan> <tspan fill="#7f848e">(7.2 GB)</tspan></tspan>
-<tspan x="20" y="1372">    rm -rf "$HOME/Library/Developer/Xcode/DerivedData"/*</tspan>
-<tspan x="20" y="1408">  <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">npm cache</tspan> <tspan fill="#7f848e">(2.4 GB)</tspan></tspan>
-<tspan x="20" y="1426">    npm cache clean --force</tspan>
-<tspan x="20" y="1462"><tspan fill="#56b6c2" font-weight="bold">Managed by macOS (do not delete by hand)</tspan></tspan>
-<tspan x="20" y="1480"><tspan fill="#7f848e">------------------------------------------------------------</tspan></tspan>
-<tspan x="20" y="1498">  Time Machine snapshots     1 local snapshot(s)</tspan>
-<tspan x="20" y="1516">  <tspan fill="#7f848e">Removed automatically when space runs low. Counted as 'purgeable' in Finder.</tspan></tspan>
-<tspan x="20" y="1534">  System Data                caches, swap, logs and snapshots owned by macOS</tspan>
-<tspan x="20" y="1552">  <tspan fill="#7f848e">Shrinks after a restart. Never delete files in /System, /Library or /private/var by hand.</tspan></tspan>
-<tspan x="20" y="1588"><tspan fill="#56b6c2" font-weight="bold">Summary</tspan></tspan>
-<tspan x="20" y="1606"><tspan fill="#7f848e">------------------------------------------------------------</tspan></tspan>
-<tspan x="20" y="1624">  <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">24.4 GB   </tspan> regenerated automatically, no data loss</tspan>
-<tspan x="20" y="1642">  <tspan fill="#e5c07b">CAUTION</tspan>  <tspan fill="#ffffff" font-weight="bold">1.9 GB    </tspan> regenerable, read the note first</tspan>
-<tspan x="20" y="1660">  <tspan fill="#e06c75">REVIEW </tspan>  <tspan fill="#ffffff" font-weight="bold">39.0 GB   </tspan> your data, check by hand (never cleaned by medic)</tspan>
-<tspan x="20" y="1696">  Run <tspan fill="#ffffff" font-weight="bold">medic clean</tspan> to pick SAFE and CAUTION items to clean,</tspan>
-<tspan x="20" y="1714">  or <tspan fill="#ffffff" font-weight="bold">medic clean --dry-run</tspan> to preview without changing anything.</tspan>
+<tspan x="20" y="724">  <tspan fill="#ffffff" font-weight="bold">AI sessions</tspan> <tspan fill="#7f848e">(Claude Code, with everything each one started)</tspan></tspan>
+<tspan x="20" y="742">    412 MB     web-shop             working</tspan>
+<tspan x="20" y="760">    287 MB     api                  done, but left commands running in the background, oldest command runs for 17 hours</tspan>
+<tspan x="20" y="778">    196 MB     notes                idle for 18 hours</tspan>
+<tspan x="20" y="796">  <tspan fill="#7f848e">1 session(s) idle for an hour or more. Close them in their terminal; 'claude --resume' opens them again.</tspan></tspan>
+<tspan x="20" y="814">  <tspan fill="#7f848e">High 'used' memory is normal on macOS. Only memory pressure tells you if RAM is a problem.</tspan></tspan>
+<tspan x="20" y="850"><tspan fill="#56b6c2" font-weight="bold">Space hogs</tspan></tspan>
+<tspan x="20" y="868"><tspan fill="#7f848e">------------------------------------------------------------</tspan></tspan>
+<tspan x="20" y="886">  <tspan fill="#7f848e">SIZE       SAFETY   WHAT</tspan></tspan>
+<tspan x="20" y="904">  24.3 GB    <tspan fill="#e06c75">REVIEW </tspan>  <tspan fill="#ffffff" font-weight="bold">Photos library (Photos Library.photoslibrary)</tspan></tspan>
+<tspan x="20" y="922">                      <tspan fill="#7f848e">Never delete files inside it. Use the Photos app or iCloud 'Optimize Mac Storage'.</tspan></tspan>
+<tspan x="20" y="940">                      <tspan fill="#7f848e">~/Pictures/Photos Library.photoslibrary</tspan></tspan>
+<tspan x="20" y="958">  14.8 GB    <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">User app caches</tspan></tspan>
+<tspan x="20" y="976">                      <tspan fill="#7f848e">Apps rebuild these on demand. Quit apps before cleaning.</tspan></tspan>
+<tspan x="20" y="994">                      <tspan fill="#7f848e">~/Library/Caches</tspan></tspan>
+<tspan x="20" y="1012">  9.6 GB     <tspan fill="#e06c75">REVIEW </tspan>  <tspan fill="#ffffff" font-weight="bold">Docker Desktop disk image</tspan></tspan>
+<tspan x="20" y="1030">                      <tspan fill="#7f848e">Holds your images and volumes; medic lists what it can clean inside while it runs. Uninstall Dock</tspan></tspan>
+<tspan x="20" y="1048"><tspan fill="#7f848e">er Desktop if unused.</tspan></tspan>
+<tspan x="20" y="1066">                      <tspan fill="#7f848e">~/Library/Containers/com.docker.docker/Data/vms</tspan></tspan>
+<tspan x="20" y="1084">  7.2 GB     <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">Xcode DerivedData</tspan></tspan>
+<tspan x="20" y="1102">                      <tspan fill="#7f848e">Build intermediates. The next build is slower, nothing is lost.</tspan></tspan>
+<tspan x="20" y="1120">                      <tspan fill="#7f848e">~/Library/Developer/Xcode/DerivedData</tspan></tspan>
+<tspan x="20" y="1138">  5.1 GB     <tspan fill="#e06c75">REVIEW </tspan>  <tspan fill="#ffffff" font-weight="bold">iPhone / iPad backups</tspan></tspan>
+<tspan x="20" y="1156">                      <tspan fill="#7f848e">Delete old backups in Finder &gt; your device &gt; Manage Backups, never by hand.</tspan></tspan>
+<tspan x="20" y="1174">                      <tspan fill="#7f848e">~/Library/Application Support/MobileSync/Backup</tspan></tspan>
+<tspan x="20" y="1192">  2.4 GB     <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">npm cache</tspan></tspan>
+<tspan x="20" y="1210">                      <tspan fill="#7f848e">Packages are downloaded again when needed.</tspan></tspan>
+<tspan x="20" y="1228">                      <tspan fill="#7f848e">~/.npm/_cacache</tspan></tspan>
+<tspan x="20" y="1246">  1.9 GB     <tspan fill="#e5c07b">CAUTION</tspan>  <tspan fill="#ffffff" font-weight="bold">Installer files (6 .dmg/.pkg/.xip/.iso)</tspan></tspan>
+<tspan x="20" y="1264">                      <tspan fill="#7f848e">Rarely needed after installing. Clean moves them to the Trash, so it can be undone.</tspan></tspan>
+<tspan x="20" y="1282">                      <tspan fill="#7f848e">~/Downloads</tspan></tspan>
+<tspan x="20" y="1318"><tspan fill="#56b6c2" font-weight="bold">Delete commands</tspan></tspan>
+<tspan x="20" y="1336"><tspan fill="#7f848e">------------------------------------------------------------</tspan></tspan>
+<tspan x="20" y="1354">  <tspan fill="#7f848e">Prefer 'medic clean': it asks first and only touches allowlisted folders.</tspan></tspan>
+<tspan x="20" y="1372">  <tspan fill="#7f848e">To clean by hand, quit the related apps and copy the command under an item.</tspan></tspan>
+<tspan x="20" y="1408">  <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">User app caches</tspan> <tspan fill="#7f848e">(14.8 GB)</tspan></tspan>
+<tspan x="20" y="1426">    rm -rf "$HOME/Library/Caches"/*</tspan>
+<tspan x="20" y="1462">  <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">Xcode DerivedData</tspan> <tspan fill="#7f848e">(7.2 GB)</tspan></tspan>
+<tspan x="20" y="1480">    rm -rf "$HOME/Library/Developer/Xcode/DerivedData"/*</tspan>
+<tspan x="20" y="1516">  <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">npm cache</tspan> <tspan fill="#7f848e">(2.4 GB)</tspan></tspan>
+<tspan x="20" y="1534">    npm cache clean --force</tspan>
+<tspan x="20" y="1570"><tspan fill="#56b6c2" font-weight="bold">Managed by macOS (do not delete by hand)</tspan></tspan>
+<tspan x="20" y="1588"><tspan fill="#7f848e">------------------------------------------------------------</tspan></tspan>
+<tspan x="20" y="1606">  Time Machine snapshots     1 local snapshot(s)</tspan>
+<tspan x="20" y="1624">  <tspan fill="#7f848e">Removed automatically when space runs low. Counted as 'purgeable' in Finder.</tspan></tspan>
+<tspan x="20" y="1642">  System Data                caches, swap, logs and snapshots owned by macOS</tspan>
+<tspan x="20" y="1660">  <tspan fill="#7f848e">Shrinks after a restart. Never delete files in /System, /Library or /private/var by hand.</tspan></tspan>
+<tspan x="20" y="1696"><tspan fill="#56b6c2" font-weight="bold">Summary</tspan></tspan>
+<tspan x="20" y="1714"><tspan fill="#7f848e">------------------------------------------------------------</tspan></tspan>
+<tspan x="20" y="1732">  <tspan fill="#98c379">SAFE   </tspan>  <tspan fill="#ffffff" font-weight="bold">24.4 GB   </tspan> regenerated automatically, no data loss</tspan>
+<tspan x="20" y="1750">  <tspan fill="#e5c07b">CAUTION</tspan>  <tspan fill="#ffffff" font-weight="bold">1.9 GB    </tspan> regenerable, read the note first</tspan>
+<tspan x="20" y="1768">  <tspan fill="#e06c75">REVIEW </tspan>  <tspan fill="#ffffff" font-weight="bold">39.0 GB   </tspan> your data, check by hand (never cleaned by medic)</tspan>
+<tspan x="20" y="1804">  Run <tspan fill="#ffffff" font-weight="bold">medic clean</tspan> to pick SAFE and CAUTION items to clean,</tspan>
+<tspan x="20" y="1822">  or <tspan fill="#ffffff" font-weight="bold">medic clean --dry-run</tspan> to preview without changing anything.</tspan>
 </text></svg>
