@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+<title id="title">How medic works</title>
+<desc id="desc">Three panels with stick figures. 1: a worried person next to a laptop piled with junk and a Docker VM, 8 GB free. 2: medic, with a doctor's cap and a magnifying glass, labels the boxes SAFE, CAUTION and REVIEW. 3: medic sweeps the picked boxes, also from inside the VM, into a bin, the photos stay, and the person is happy with 40 GB free.</desc>
+<style>
+.line { fill: none; stroke: #24292f; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round }
+.thin { fill: none; stroke: #24292f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+.head { fill: #fff; stroke: #24292f; stroke-width: 5 }
+.box { stroke: #24292f; stroke-width: 3 }
+.panel { fill: #fff; stroke: #d0d7de; stroke-width: 2 }
+.title { font-size: 23px; font-weight: 700; fill: #24292f }
+.note { font-size: 16px; fill: #57606a }
+.label { font-size: 14px; font-weight: 600; fill: #24292f }
+.tag { font-size: 14px; font-weight: 700; fill: #fff }
+.say { font-size: 16px; font-weight: 600; fill: #24292f }
+</style>
+<defs>
+<g id="cap"><path d="M-23-14Q0-46 23-14Z" fill="#fff" stroke="#24292f" stroke-width="4" stroke-linejoin="round"/><path d="M0-32v12M-6-26h12" stroke="#cf222e" stroke-width="4.5"/></g>
+<g id="bubble"><path d="M-78-22h156a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10h-60l-14 16-4-16h-78a10 10 0 0 1-10-10v-24a10 10 0 0 1 10-10Z" fill="#f6f8fa" stroke="#24292f" stroke-width="3" stroke-linejoin="round"/></g>
+</defs>
+<rect width="1200" height="430" rx="16" fill="#f6f8fa"/>
+
+<!-- 1: the disk is full -->
+<g transform="translate(16 16)">
+<rect class="panel" width="378" height="398" rx="12"/>
+<text class="title" x="189" y="40">1. Your disk is full</text>
+<text class="note" x="189" y="66">Caches, old builds, Docker and Podman VMs</text>
+<path class="thin" d="M20 370H358"/>
+<!-- laptop -->
+<rect x="172" y="272" width="160" height="88" rx="6" fill="#ffebe9" stroke="#24292f" stroke-width="4"/>
+<path d="M156 360h192l-8 10H164Z" fill="#d0d7de" stroke="#24292f" stroke-width="3" stroke-linejoin="round"/>
+<text x="252" y="312" font-size="24" font-weight="700" fill="#cf222e">8 GB free</text>
+<rect x="192" y="326" width="120" height="12" rx="6" fill="#fff" stroke="#24292f" stroke-width="2"/>
+<rect x="193" y="327" width="110" height="10" rx="5" fill="#cf222e"/>
+<!-- pile -->
+<g class="label">
+<rect class="box" x="176" y="238" width="76" height="34" fill="#ddf4ff"/><text x="214" y="260">caches</text>
+<rect class="box" x="254" y="238" width="76" height="34" fill="#fff8c5"/><text x="292" y="260">images</text>
+<g transform="rotate(-4 214 221)"><rect class="box" x="184" y="204" width="62" height="34" fill="#ddf4ff"/><text x="215" y="226">logs</text></g>
+<g transform="rotate(5 290 221)"><rect class="box" x="250" y="202" width="78" height="34" fill="#fbefff"/><text x="289" y="224">photos</text></g>
+<g transform="rotate(-7 250 184)"><rect class="box" x="188" y="166" width="118" height="34" fill="#ddf4ff"/><text x="247" y="188">node_modules</text></g>
+<g transform="rotate(4 262 143)"><rect class="box" x="204" y="122" width="116" height="38" fill="#ffd8b5"/><rect x="211" y="129" width="24" height="16" rx="2" fill="#fff" stroke="#24292f" stroke-width="2.5"/><path class="thin" d="M217 151h12"/><text x="277" y="146">Docker VM</text></g>
+</g>
+<!-- worried person -->
+<circle class="head" cx="86" cy="212" r="25"/>
+<path class="thin" d="M77 207v3M95 207v3M77 225q9-9 18 0"/>
+<path class="line" d="M86 237V308M86 308L64 368M86 308L108 368M86 256L52 236L64 208M86 256L120 236L108 208"/>
+<path d="M124 186q-7 11 0 14q7-3 0-14" fill="#54aeff"/>
+<use href="#bubble" x="100" y="132"/>
+<text class="say" x="100" y="138">Where did it go?</text>
+</g>
+
+<!-- 2: medic looks -->
+<g transform="translate(411 16)">
+<rect class="panel" width="378" height="398" rx="12"/>
+<text class="title" x="189" y="40">2. medic examines it</text>
+<text class="note" x="189" y="66">Only looks, and labels what it finds</text>
+<path class="thin" d="M20 370H358"/>
+<!-- medic -->
+<circle class="head" cx="82" cy="212" r="25"/><use href="#cap" x="82" y="206"/>
+<path class="thin" d="M76 211v3M94 211v3M76 223q9 7 17 0"/>
+<path class="line" d="M82 237V308M82 308L60 368M82 308L104 368M82 258L52 290M82 258L126 272"/>
+<circle cx="150" cy="244" r="19" fill="#ddf4ff" fill-opacity=".7" stroke="#24292f" stroke-width="5"/><path class="line" d="M136 259L124 274"/>
+<use href="#bubble" x="100" y="132"/>
+<text class="say" x="100" y="138">Let me see...</text>
+<!-- shelves -->
+<g class="label">
+<rect class="box" x="196" y="124" width="74" height="50" fill="#ddf4ff"/><text x="233" y="154">caches</text>
+<rect class="box" x="196" y="208" width="74" height="50" fill="#ffd8b5"/><text x="233" y="230">VM</text><text x="233" y="247">images</text>
+<rect class="box" x="196" y="292" width="74" height="50" fill="#fbefff"/><text x="233" y="322">photos</text>
+</g>
+<path class="thin" d="M188 176H362M188 260H362M188 344H362"/>
+<rect x="278" y="136" width="84" height="26" rx="13" fill="#1a7f37"/><text class="tag" x="320" y="154">SAFE</text>
+<rect x="278" y="220" width="84" height="26" rx="13" fill="#9a6700"/><text class="tag" x="320" y="238">CAUTION</text>
+<rect x="278" y="304" width="84" height="26" rx="13" fill="#8250df"/><text class="tag" x="320" y="322">REVIEW</text>
+</g>
+
+<!-- 3: medic cleans -->
+<g transform="translate(806 16)">
+<rect class="panel" width="378" height="398" rx="12"/>
+<text class="title" x="189" y="40">3. You pick, medic cleans</text>
+<text class="note" x="189" y="66">Inside VMs too. Your own files stay.</text>
+<path class="thin" d="M20 370H358"/>
+<!-- bin -->
+<g class="label">
+<rect class="box" x="8" y="262" width="66" height="32" fill="#ffd8b5" transform="rotate(-10 45 278)"/><text x="41" y="283" transform="rotate(-10 45 278)">VM logs</text>
+<rect class="box" x="77" y="250" width="66" height="32" fill="#ddf4ff" transform="rotate(10 110 266)"/><text x="110" y="271" transform="rotate(10 110 266)">caches</text>
+</g>
+<path d="M26 296H122L114 368H34Z" fill="#d0d7de" stroke="#24292f" stroke-width="4" stroke-linejoin="round"/>
+<path class="thin" d="M54 310l3 44M74 310v44M94 310l-3 44"/>
+<!-- medic with a broom -->
+<circle class="head" cx="184" cy="212" r="25"/><use href="#cap" x="184" y="206"/>
+<path class="thin" d="M175 211v3M193 211v3M174 222q10 9 20 0"/>
+<path class="line" d="M184 237V308M184 308L166 368M184 308L208 368M184 254L163 258M184 254L178 288L155 290"/>
+<path d="M168 238L144 348" fill="none" stroke="#9a6700" stroke-width="5" stroke-linecap="round"/>
+<path d="M137 346L128 368H158L151 349Z" fill="#d4a72c" stroke="#24292f" stroke-width="3" stroke-linejoin="round"/>
+<!-- happy person with photos -->
+<circle class="head" cx="300" cy="222" r="25"/>
+<path class="thin" d="M291 217v3M309 217v3M290 229q10 11 20 0"/>
+<path class="line" d="M300 247V312M300 312L280 368M300 312L320 368"/>
+<g class="label"><rect class="box" x="262" y="268" width="76" height="36" fill="#fbefff"/><text x="300" y="291">photos</text></g>
+<path class="line" d="M300 260L262 270L264 288M300 260L338 270L336 288"/>
+<!-- result -->
+<rect x="116" y="96" width="146" height="62" rx="10" fill="#dafbe1" stroke="#24292f" stroke-width="3"/>
+<text x="189" y="124" font-size="22" font-weight="700" fill="#1a7f37">40 GB free</text>
+<rect x="134" y="135" width="110" height="12" rx="6" fill="#fff" stroke="#24292f" stroke-width="2"/><rect x="135" y="136" width="62" height="10" rx="5" fill="#1a7f37"/>
+</g>
+</svg>
