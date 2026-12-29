@@ -11,7 +11,8 @@ import (
 )
 
 // update is medic update: replace the medic that runs now, and Medic.app when
-// it is installed, with the latest release. The only command that goes online.
+// it is installed, with the latest release. The only command that goes online. A medic from Homebrew
+// or winget is left to them.
 func (c *cmd) update() error {
 	exe, err := os.Executable()
 	if err == nil {
@@ -58,13 +59,25 @@ func (c *cmd) updateAt(exe string) error {
 
 	p.Section("Update")
 	var old []part
+	manager, upgrade := update.Manager(exe)
+	managed := false // medic itself is old, and the package manager has to update it
 	for _, x := range parts {
 		change := x.version + ", up to date"
 		if update.Needed(x.version, release.Version) {
 			change = x.version + " -> " + p.B(release.Version)
-			old = append(old, x)
+			if x.path == exe && manager != "" {
+				managed = true
+			} else {
+				old = append(old, x)
+			}
 		}
 		p.Printf("  %-10s %s  %s\n", x.name, change, p.G(c.report.tilde(x.path)))
+	}
+	if managed {
+		p.Note("%s installed this medic. Update it with: %s", manager, upgrade)
+		if len(old) == 0 {
+			return errFailed
+		}
 	}
 	if len(old) == 0 {
 		p.Note("The latest version is %s.", release.Version)
@@ -73,7 +86,7 @@ func (c *cmd) updateAt(exe string) error {
 	if c.o.From == "" {
 		p.Note("What is new: %s", update.NotesURL(release.Version))
 	}
-	if !only && !update.IsRelease(c.version) {
+	if !only && !managed && !update.IsRelease(c.version) {
 		p.Note("This medic is a local build; the release replaces it.")
 	}
 	if c.o.Check {
@@ -111,7 +124,7 @@ func (c *cmd) updateAt(exe string) error {
 		}
 		p.Printf("  Updated %s to %s.\n", x.name, p.B(release.Version))
 	}
-	if failed {
+	if failed || managed {
 		return errFailed
 	}
 	return nil

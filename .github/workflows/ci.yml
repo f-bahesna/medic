@@ -51,6 +51,8 @@ jobs:
         run: tests/macos-install.sh dist
       - name: Update medic and a running Medic.app
         run: tests/macos-update.sh
+      - name: Homebrew formula and winget manifest
+        run: tests/packages.sh
       - name: Menu bar app unit tests
         run: macos/test.sh
       - name: Build Medic.dmg, install the app from it, start it

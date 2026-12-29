@@ -172,6 +172,8 @@ A running Medic.app is quit, replaced and started again.
 - `medic update --check` only looks, and exits with `1` when there is an update.
 - `medic update --yes` does not ask.
 
+A `medic` that Homebrew or winget installed is not replaced: medic shows the command to run instead, like `brew upgrade medic`, and exits with `1`.
+
 Every download is checked against the release's `SHA256SUMS` and run once before the installed version is replaced.
 This is the only command that goes online, and medic never updates by itself.
 
