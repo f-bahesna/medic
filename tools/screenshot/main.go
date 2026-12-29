@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/f-bahesna/medic/internal/app"
 	"github.com/f-bahesna/medic/internal/items"
@@ -111,6 +112,10 @@ func mac() *app.Report {
 		Memory: &sysinfo.Memory{Total: gib(16), App: appMem, Wired: pages(2.3), Compressed: pages(3.0),
 			Used: appMem + pages(2.3) + pages(3.0), Cached: pages(3.7) + pages(0.2), Free: mib(712) / page * page,
 			SwapUsed: mib(1228.8), SwapTotal: mib(2048), Pressure: "normal", AvailablePct: 52, TopApps: apps},
+		Sessions: []sysinfo.Session{
+			{Folder: home + "/dev/web-shop", Status: "working", For: 2 * time.Minute, Bytes: mib(412)},
+			{Folder: home + "/dev/api", Status: "background", For: 3 * time.Hour, Bytes: mib(287), Commands: 2, OldestFor: 17 * time.Hour},
+			{Folder: home + "/dev/notes", Status: "idle", For: 18 * time.Hour, Bytes: mib(196)}},
 		Items: list, Snapshots: 1,
 	}.build()
 }

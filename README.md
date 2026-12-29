@@ -3,7 +3,7 @@
 See what fills your disk and memory, clean what is safe to delete, and uninstall apps with everything they left behind.
 For macOS and Windows.
 
-![How medic works, in three steps: your disk is full, medic examines it and labels everything SAFE, CAUTION or REVIEW, then you pick and medic cleans, also inside Docker and Podman VMs, while your own files stay](docs/how-medic-works.svg)
+![How medic works: your disk is full, medic examines it and labels everything SAFE, CAUTION or REVIEW, then you pick and medic cleans, also inside Docker and Podman VMs, while your own files stay. With many AI agents, medic shows which are working and which are idle and safe to close](docs/how-medic-works.svg)
 
 - **Cleans inside your Docker, Podman and Colima VMs, never your data behind your back.** Unused images, build cache and system logs go when you pick them.
   A volume that may hold a database is only reported, or deleted together with its long-stopped container when you choose that container.
@@ -196,6 +196,8 @@ Apple's own apps, Windows system components and Microsoft Store apps are not lis
 
 - **Disk**: capacity, used and free space.
 - **Memory**: RAM in use, swap or page file, memory pressure, top apps by memory.
+- **AI sessions**: the Claude Code sessions that run now, with their folder, memory, whether each works, sits idle or left commands running, and which may be stuck.
+  Medic never stops a session, and reads only its status, not your conversations.
 - **Space hogs**: known cache and data locations, with size, safety level and a one-line explanation.
 - **Container volumes**: Podman and Docker volumes, what uses them and since when that stopped, while Podman or Docker runs.
 - **Container virtual machines**: unused images, build cache and system logs you can clean in Podman, Docker Desktop and Colima, and in `medic memory` how much memory each uses now.

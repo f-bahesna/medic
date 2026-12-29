@@ -27,14 +27,27 @@ type jsonApp struct {
 }
 
 type jsonMemory struct {
-	TotalBytes     int64     `json:"total_bytes"`
-	UsedBytes      int64     `json:"used_bytes"`
-	CachedBytes    int64     `json:"cached_bytes"`
-	SwapUsedBytes  int64     `json:"swap_used_bytes"`
-	SwapTotalBytes int64     `json:"swap_total_bytes"`
-	Pressure       string    `json:"pressure"`
-	TopApps        []jsonApp `json:"top_apps"`
-	ContainerVMs   []jsonVM  `json:"container_vms,omitempty"`
+	TotalBytes     int64         `json:"total_bytes"`
+	UsedBytes      int64         `json:"used_bytes"`
+	CachedBytes    int64         `json:"cached_bytes"`
+	SwapUsedBytes  int64         `json:"swap_used_bytes"`
+	SwapTotalBytes int64         `json:"swap_total_bytes"`
+	Pressure       string        `json:"pressure"`
+	TopApps        []jsonApp     `json:"top_apps"`
+	ContainerVMs   []jsonVM      `json:"container_vms,omitempty"`
+	AISessions     []jsonSession `json:"ai_sessions,omitempty"`
+}
+
+type jsonSession struct {
+	Tool          string `json:"tool"`
+	PID           int    `json:"pid"`
+	Folder        string `json:"folder"`
+	Status        string `json:"status"` // working, idle, background or unknown
+	StatusSeconds int64  `json:"status_seconds"`
+	MaybeStuck    bool   `json:"maybe_stuck"`
+	Bytes         int64  `json:"bytes"`
+	Commands      *int   `json:"commands,omitempty"` // not on Windows
+	OldestSeconds int64  `json:"oldest_command_seconds,omitempty"`
 }
 
 type jsonVM struct {
@@ -123,7 +136,15 @@ func jsonFromReport(r *Report, withDisks, withItems bool) jsonReport {
 		for _, a := range m.TopApps {
 			apps = append(apps, jsonApp{a.Name, a.Bytes, a.Processes})
 		}
-		out.Memory = &jsonMemory{m.Total, m.Used, m.Cached, m.SwapUsed, m.SwapTotal, m.Pressure, apps, nil}
+		out.Memory = &jsonMemory{m.Total, m.Used, m.Cached, m.SwapUsed, m.SwapTotal, m.Pressure, apps, nil, nil}
+		for _, s := range r.Sessions {
+			j := jsonSession{Tool: "claude-code", PID: s.PID, Folder: s.Folder, Status: s.Status, StatusSeconds: int64(s.For.Seconds()),
+				MaybeStuck: s.MaybeStuck(), Bytes: s.Bytes, OldestSeconds: int64(s.OldestFor.Seconds())}
+			if s.Commands >= 0 {
+				j.Commands = &s.Commands
+			}
+			out.Memory.AISessions = append(out.Memory.AISessions, j)
+		}
 		for _, vm := range r.VMs {
 			out.Memory.ContainerVMs = append(out.Memory.ContainerVMs, jsonVM{vm.Name, vm.Total, vm.Used, vm.Suggested()})
 		}

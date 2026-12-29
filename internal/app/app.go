@@ -100,7 +100,7 @@ func (c *cmd) run() error {
 		return c.storageReport(c.o.Command == "report")
 	case "memory":
 		m := sysinfo.ReadMemory()
-		c.report.Memory, c.report.VMs = &m, items.ReadVMs()
+		c.report.Memory, c.report.VMs, c.report.Sessions = &m, items.ReadVMs(), sysinfo.ReadSessions(c.home)
 		if c.o.JSON {
 			return c.writeJSON(jsonFromReport(c.report, false, false))
 		}
@@ -137,7 +137,7 @@ func (c *cmd) storageReport(withMemory bool) error {
 	r.Disks = sysinfo.ReadDisks()
 	if withMemory {
 		m := sysinfo.ReadMemory()
-		r.Memory, r.VMs = &m, items.ReadVMs()
+		r.Memory, r.VMs, r.Sessions = &m, items.ReadVMs(), sysinfo.ReadSessions(c.home)
 	}
 	c.collectItems()
 	if !c.o.Quick {

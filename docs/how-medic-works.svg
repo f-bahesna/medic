@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 676" role="img" aria-labelledby="title desc" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
 <title id="title">How medic works</title>
-<desc id="desc">Three panels with stick figures. 1: a worried person next to a laptop piled with junk and a Docker VM, 8 GB free. 2: medic, with a doctor's cap and a magnifying glass, labels the boxes SAFE, CAUTION and REVIEW. 3: medic sweeps the picked boxes, also from inside the VM, into a bin, the photos stay, and the person is happy with 40 GB free.</desc>
+<desc id="desc">Four panels with stick figures. 1: a worried person next to a laptop piled with junk and a Docker VM, with AI agents left running, 8 GB free. 2: medic, with a doctor's cap and a magnifying glass, labels the boxes SAFE, CAUTION and REVIEW. 3: medic sweeps the picked boxes, also from inside the VM, into a bin, the photos stay, and the person is happy with 40 GB free. 4: medic looks at four AI agents and labels them working, idle for 18 hours, idle for 3 days, and left a command running. The idle ones are marked safe to close.</desc>
 <style>
 .line { fill: none; stroke: #24292f; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round }
 .thin { fill: none; stroke: #24292f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
@@ -16,14 +16,17 @@
 <defs>
 <g id="cap"><path d="M-23-14Q0-46 23-14Z" fill="#fff" stroke="#24292f" stroke-width="4" stroke-linejoin="round"/><path d="M0-32v12M-6-26h12" stroke="#cf222e" stroke-width="4.5"/></g>
 <g id="bubble"><path d="M-78-22h156a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10h-60l-14 16-4-16h-78a10 10 0 0 1-10-10v-24a10 10 0 0 1 10-10Z" fill="#f6f8fa" stroke="#24292f" stroke-width="3" stroke-linejoin="round"/></g>
+<g id="robot"><path class="thin" d="M0-92V-102M-10-22V0M10-22V0M-19-44l-10 14M19-44l10 14"/><circle cy="-105" r="4" fill="#0969da"/><rect x="-24" y="-92" width="48" height="36" rx="8" fill="#ddf4ff" stroke="#24292f" stroke-width="4"/><rect x="-18" y="-54" width="36" height="32" rx="5" fill="#b6e3ff" stroke="#24292f" stroke-width="4"/></g>
+<path id="awake" class="thin" d="M-9-79v5M9-79v5M-8-65h16"/>
+<path id="asleep" class="thin" d="M-14-76q5 5 10 0M4-76q5 5 10 0M-4-65h8"/>
 </defs>
-<rect width="1200" height="430" rx="16" fill="#f6f8fa"/>
+<rect width="1200" height="676" rx="16" fill="#f6f8fa"/>
 
 <!-- 1: the disk is full -->
 <g transform="translate(16 16)">
 <rect class="panel" width="378" height="398" rx="12"/>
 <text class="title" x="189" y="40">1. Your disk is full</text>
-<text class="note" x="189" y="66">Caches, old builds, Docker and Podman VMs</text>
+<text class="note" x="189" y="66">Caches, Docker VMs, AI agents left running</text>
 <path class="thin" d="M20 370H358"/>
 <!-- laptop -->
 <rect x="172" y="272" width="160" height="88" rx="6" fill="#ffebe9" stroke="#24292f" stroke-width="4"/>
@@ -40,6 +43,9 @@
 <g transform="rotate(-7 250 184)"><rect class="box" x="188" y="166" width="118" height="34" fill="#ddf4ff"/><text x="247" y="188">node_modules</text></g>
 <g transform="rotate(4 262 143)"><rect class="box" x="204" y="122" width="116" height="38" fill="#ffd8b5"/><rect x="211" y="129" width="24" height="16" rx="2" fill="#fff" stroke="#24292f" stroke-width="2.5"/><path class="thin" d="M217 151h12"/><text x="277" y="146">Docker VM</text></g>
 </g>
+<!-- agents left running -->
+<g transform="translate(36 370) scale(.62)"><use href="#robot"/><use href="#asleep"/></g>
+<g transform="translate(135 370) scale(.62)"><use href="#robot"/><use href="#asleep"/></g>
 <!-- worried person -->
 <circle class="head" cx="86" cy="212" r="25"/>
 <path class="thin" d="M77 207v3M95 207v3M77 225q9-9 18 0"/>
@@ -103,5 +109,35 @@
 <rect x="116" y="96" width="146" height="62" rx="10" fill="#dafbe1" stroke="#24292f" stroke-width="3"/>
 <text x="189" y="124" font-size="22" font-weight="700" fill="#1a7f37">40 GB free</text>
 <rect x="134" y="135" width="110" height="12" rx="6" fill="#fff" stroke="#24292f" stroke-width="2"/><rect x="135" y="136" width="62" height="10" rx="5" fill="#1a7f37"/>
+</g>
+
+<!-- 4: many agents -->
+<g transform="translate(16 430)">
+<rect class="panel" width="1168" height="230" rx="12"/>
+<text class="title" x="584" y="38">4. Many AI agents? medic tells them apart</text>
+<text class="note" x="584" y="64">Idle ones are safe to close and resume later. You close them, medic never stops one itself.</text>
+<path class="thin" d="M20 208H1148"/>
+<g transform="translate(0 -162)">
+<circle class="head" cx="96" cy="212" r="25"/><use href="#cap" x="96" y="206"/>
+<path class="thin" d="M90 211v3M108 211v3M90 223q9 7 17 0"/>
+<path class="line" d="M96 237V308M96 308L74 368M96 308L118 368M96 258L66 290M96 258L140 272"/>
+<circle cx="164" cy="244" r="19" fill="#ddf4ff" fill-opacity=".7" stroke="#24292f" stroke-width="5"/><path class="line" d="M150 259L138 274"/>
+</g>
+<g transform="translate(300 206) scale(.9)"><use href="#robot"/><use href="#awake"/></g>
+<g transform="translate(490 206) scale(.9)"><use href="#robot"/><use href="#asleep"/><text class="say" x="36" y="-92">zZ</text></g>
+<g transform="translate(680 206) scale(.9)"><use href="#robot"/><use href="#asleep"/><text class="say" x="36" y="-92">zZ</text></g>
+<g transform="translate(870 206) scale(.9)"><use href="#robot"/><use href="#awake"/><rect class="box" x="34" y="-34" width="44" height="32" fill="#24292f"/><path d="M42-24l7 6-7 6M54-11h12" fill="none" stroke="#fff" stroke-width="3"/></g>
+<g>
+<rect x="250" y="78" width="100" height="26" rx="13" fill="#1a7f37"/><text class="tag" x="300" y="96">WORKING</text>
+<rect x="430" y="78" width="120" height="26" rx="13" fill="#57606a"/><text class="tag" x="490" y="96">IDLE 18 HOURS</text>
+<rect x="622" y="78" width="116" height="26" rx="13" fill="#57606a"/><text class="tag" x="680" y="96">IDLE 3 DAYS</text>
+<rect x="796" y="78" width="148" height="26" rx="13" fill="#9a6700"/><text class="tag" x="870" y="96">LEFT A COMMAND</text>
+</g>
+<g transform="translate(776 -162)">
+<circle class="head" cx="300" cy="222" r="25"/>
+<path class="thin" d="M291 217v3M309 217v3M290 229q10 11 20 0"/>
+<path class="line" d="M300 247V312M300 312L280 368M300 312L320 368M300 264L332 290M300 264L262 272"/>
+</g>
+<text x="585" y="146" font-size="16" font-weight="700" fill="#1a7f37">safe to close</text><path d="M566 160H534l7-6M534 160l7 6M604 160H636l-7-6M636 160l-7 6" fill="none" stroke="#1a7f37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 </svg>
