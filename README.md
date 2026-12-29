@@ -3,6 +3,10 @@
 See what fills your disk and memory, clean what is safe to delete, and uninstall apps with everything they left behind.
 For macOS and Windows.
 
+![How medic works, in three steps: your disk is full, medic examines it and labels everything SAFE, CAUTION or REVIEW, then you pick and medic cleans, also inside Docker and Podman VMs, while your own files stay](docs/how-medic-works.svg)
+
+- **Cleans inside your Docker, Podman and Colima VMs, never your data behind your back.** Unused images, build cache and system logs go when you pick them.
+  A volume that may hold a database is only reported, or deleted together with its long-stopped container when you choose that container.
 - **Read-only by default.** Nothing is deleted unless you run a cleanup or an uninstall, review what it found, and confirm.
 - **One small program, no dependencies.** For macOS (Apple silicon and Intel) and Windows (x64 and ARM).
 - **A menu bar app for Mac.** CPU and memory at a glance, next to the battery, from a DMG you drag to Applications.
